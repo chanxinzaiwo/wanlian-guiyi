@@ -136,7 +136,7 @@ body.cine .bars{height:7vh}
 #hint{white-space:nowrap;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));transition:opacity .8s}
 #playHint{left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));color:var(--mute);letter-spacing:.3em;opacity:0;transition:opacity 1s}
 #playHint.on{opacity:.8}
-@media (max-width:760px){#playHint{bottom:calc(70px + env(safe-area-inset-bottom,0px));letter-spacing:.15em;font-size:10px}}
+@media (max-width:760px){#playHint{bottom:auto;top:calc(48px + env(safe-area-inset-top,0px));letter-spacing:.12em;font-size:10px;white-space:nowrap}}
 #hint kbd{font-family:var(--mono);border:1px solid rgba(246,239,226,.25);padding:2px 7px;color:var(--paper);margin:0 4px;letter-spacing:0}
 .nav{position:fixed;z-index:8;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(20px,env(safe-area-inset-right,0px));display:flex;gap:8px}
 .nav button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;color:var(--mute);border:1px solid rgba(246,239,226,.14);font-size:14px;transition:all .2s;background:rgba(0,0,0,.3)}
@@ -497,32 +497,39 @@ const KEYS={};function buildKeys(){
   KEYS.t21={e:edgesOf('21,000,000','700 @px "Space Grotesk",Arial,sans-serif',170),y:14,h:16,notes:[84,81,0,79,76,74,0,72,69,67],vel:.28}}
 function cityTouch(now){if(!PK||scs[cur].dataset.shape!=='globe'||tIn<2||mouse.px<0||now-mouse.mv>300)return;pts.updateMatrixWorld();
   for(let c=0;c<PK.cities.length;c++){if(now-(PK.hitT[c]||0)<900)continue;const w=KB.v.copy(PK.cities[c]).multiplyScalar(46).applyMatrix4(pts.matrixWorld);
-    const facing=w.clone().sub(pts.position).dot(KB.w.copy(camera.position).sub(w))>0;if(!facing)continue;w.project(camera);
+    const facing=(w.x-pts.position.x)*(camera.position.x-w.x)+(w.y-pts.position.y)*(camera.position.y-w.y)+(w.z-pts.position.z)*(camera.position.z-w.z)>0;if(!facing)continue;w.project(camera);
     const sx=(w.x+1)/2*innerWidth,sy=(1-w.y)/2*innerHeight;if(Math.hypot(mouse.px-sx,mouse.py-sy)>22)continue;
-    PK.hitT[c]=now;spark(sx,sy);snd.pk([67,71,74,79,83,86][Math.max(0,Math.min(5,Math.round((PK.lat[c]+40)/100*5)))],.3);
+    PK.hitT[c]=now;mark();spark(sx,sy);snd.pk([67,71,74,79,83,86][Math.max(0,Math.min(5,Math.round((PK.lat[c]+40)/100*5)))],.3);
     let k=0;for(const o of PK.list){if(k>=8)break;if(Math.random()<.35){o.A=PK.cities[c];let b=c;while(b===c)b=(Math.random()*PK.cities.length)|0;o.B=PK.cities[b];o.u=0;k++}}break}}
 /* the knot: six coloured strands are the six abilities below it; touch a strand, its ability lights up */
 function knotTouch(now){if(scs[cur].dataset.shape!=='knot'||tIn<2.5||mouse.px<0||now-mouse.mv>300||mat.uniforms.uT.value<.98)return;pts.updateMatrixWorld();let best=-1,bd=26;
   for(let j=0;j<96;j++){const t=(j+.5)/96*TAU,rr=46+15*Math.cos(5*t);KB.v.set(rr*Math.cos(3*t),rr*Math.sin(3*t),12*Math.sin(5*t)*2.2).applyMatrix4(pts.matrixWorld).project(camera);
     const d=Math.hypot(mouse.px-(KB.v.x+1)/2*innerWidth,mouse.py-(1-KB.v.y)/2*innerHeight);if(d<bd){bd=d;best=(j/16)|0}}
-  if(best<0||best===KB.knot)return;KB.knot=best;const tg=scs[cur].querySelectorAll('.tags span')[best];if(tg&&!RM){tg.classList.remove('hv');void tg.offsetWidth;tg.classList.add('hv');setTimeout(()=>tg.classList.remove('hv'),1100)}snd.tag(best);KB.played++}
+  if(best<0||best===KB.knot)return;KB.knot=best;const tg=scs[cur].querySelectorAll('.tags span')[best];if(tg&&!RM){tg.classList.remove('hv');void tg.offsetWidth;tg.classList.add('hv');setTimeout(()=>tg.classList.remove('hv'),1100)}snd.tag(best);KB.played++,mark()}
 /* the galaxy: touch its core and every arm winds inward faster, on a chord that resolves */
 function coreTouch(now){if(scs[cur].dataset.shape!=='vortex'||tIn<2.5||mouse.px<0||now-mouse.mv>300||now-KB.coreT<2200)return;
   KB.v.set(0,0,0).applyMatrix4(pts.matrixWorld).project(camera);const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight;
-  if(Math.hypot(mouse.px-sx,mouse.py-sy)<48){KB.coreT=now;frame.vb=4;spark(sx,sy);[[53,0],[60,.06],[65,.12],[69,.18],[72,.7],[76,.78],[79,.86]].forEach(([m,w])=>snd.pkAt(m,.26,w))}}
-const KB={v:new THREE.Vector3(),w:new THREE.Vector3(),last:-1,mode:'',played:0,dotT:0,swept:-1,knot:-1,coreT:0};
+  if(Math.hypot(mouse.px-sx,mouse.py-sy)<48){KB.coreT=now;mark();frame.vb=4;spark(sx,sy);[[53,0],[60,.06],[65,.12],[69,.18],[72,.7],[76,.78],[79,.86]].forEach(([m,w])=>snd.pkAt(m,.26,w))}}
+const KB={done:{},dn:0,v:new THREE.Vector3(),w:new THREE.Vector3(),last:-1,mode:'',played:0,dotT:0,swept:-1,knot:-1,coreT:0};
 function spark(x,y){if(RM)return;const sp=document.createElement('i');sp.style.left=x+'px';sp.style.top=y+'px';$('#sparks').appendChild(sp);setTimeout(()=>sp.remove(),950)}
 function dotTouch(now){if(scs[cur].dataset.shape!=='point'||tIn<2||mouse.px<0||now-mouse.mv>300||now-KB.dotT<700)return;
   KB.v.set(0,0,0).applyMatrix4(pts.matrixWorld).project(camera);const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight;
-  if(Math.hypot(mouse.px-sx,mouse.py-sy)<46){KB.dotT=now;pts.scale.setScalar(1.7);snd.pk(57,.34);snd.pk(64,.2);spark(sx,sy)}}
+  if(Math.hypot(mouse.px-sx,mouse.py-sy)<46){KB.dotT=now;mark();pts.scale.setScalar(1.7);snd.pk(57,.34);snd.pk(64,.2);spark(sx,sy)}}
 /* in auto-play the film plays its own keyboards once, so an audience sees what they can do */
 function autoSweep(km){if(KB.swept===cur)return;KB.swept=cur;const sc=scs[cur],G=mat.uniforms.uGl.value;
   if(km==='chain'){for(let j=0;j<12;j++)setTimeout(()=>{if(scs[cur]!==sc)return;const t=performance.now()/1000;const ks=[...Array(16).keys()].map(k=>[k,((40-30*k+t*14+440)%480+480)%480-440]).filter(a=>a[1]>-380).sort((a,b)=>a[1]-b[1]);const it=ks[Math.min(j,ks.length-1)];G[it[0]]=1;snd.key(j,ks.length)},j*150);return}
   const K=KEYS[km],n=K.e.length-1;for(let k=0;k<n;k++)setTimeout(()=>{if(scs[cur]!==sc)return;G[k]=1;if(K.notes[k])snd.pk(K.notes[k],K.vel)},k*(n>8?140:190))}
+const HINTS={btc:['横扫 ₿，像拨一架竖琴','横扫 ₿'],point:['碰一下这个光点','碰这个光点'],block:['上下扫过报纸，每行一个音','上下扫过报纸'],chain:['扫过区块，像扫过琴键','扫过这串区块'],
+  globe:['碰一下发光的城市','碰发光的城市'],t21:['从左往右扫过这串数字','扫过这串数字'],seal:['扫过笼子的栏杆','扫过栏杆'],satoshi:['扫过这七个字母','扫过七个字母'],
+  knot:['碰一下结的不同颜色','碰结的不同颜色'],vortex:['碰一下星系中心','碰星系中心'],tunnel:['把鼠标移向画面中心，飞得更快','手指移向中心，飞得更快'],star:['横扫这颗星球','横扫星球']};
+function mark(){if(!KB.done[cur]){KB.done[cur]=1;KB.dn++}}
+function hintTick(){const h=$('#playHint'),sh=scs[cur].dataset.shape,key=sh==='cat'?(mood==='seal'?'seal':''):sh==='sato'?(mood==='satoshi'?'satoshi':''):sh==='end'?(mood==='btc'?'btc':''):sh,H=HINTS[key];
+  const show=!!H&&cur>0&&tIn>3&&mat.uniforms.uT.value>.98&&!KB.done[cur]&&KB.dn<4;
+  if(show){const tch=matchMedia('(pointer:coarse)').matches,core=tch?(key==='tunnel'?H[1]:'长按后滑动，'+H[1]):(key==='tunnel'?H[0]:'用鼠标'+H[0]),tx=(key==='tunnel'?'↔ ':snd.on?'↔ ':'♪ 打开声音，')+core;if(h.textContent!==tx)h.textContent=tx}h.classList.toggle('on',show)}
 function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=0;k<16;k++)G[k]*=.95;
   const sh=scs[cur].dataset.shape,km=sh==='chain'?'chain':KEYS[mood]?mood:'';U.uKS.value+=((km&&mat.uniforms.uT.value>.98?1:0)-U.uKS.value)*.1;
   if(km!==KB.mode){KB.mode=km;KB.last=-1;for(let k=0;k<16;k++)G[k]=0;if(km&&km!=='chain'){const E=KEYS[km].e;for(let k=0;k<17;k++)U.uKE.value[k]=k<E.length?E[k]:1e4;U.uKAx.value=KEYS[km].ax==='y'?2:1}else U.uKAx.value=0}
-  { const h=$('#playHint'),show=!!km&&KB.played<4&&tIn>3&&U.uT.value>.98&&cur>0;const tch=matchMedia('(pointer:coarse)').matches,tx=snd.on?(tch?'↔ 长按画面再滑动，可以弹奏':'↔ 用鼠标扫过画面，可以弹奏'):(tch?'♪ 打开声音，长按画面滑动就能弹奏':'♪ 打开声音，用鼠标扫过画面就能弹奏');if(show&&h.textContent!==tx)h.textContent=tx;h.classList.toggle('on',show) }
+  hintTick();
   if(km&&auto&&tIn>6.4&&U.uT.value>.98)autoSweep(km);
   if(!km||tIn<1.5||U.uT.value<.98||mouse.px<0||now-mouse.mv>4000){KB.last=-1;return}
   pts.updateMatrixWorld();let best=-1,bd=1e9;
@@ -531,12 +538,12 @@ function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=
       KB.v.set(0,0,z).applyMatrix4(pts.matrixWorld).project(camera);if(KB.v.z>1)continue;KB.w.set(0,7.5,z).applyMatrix4(pts.matrixWorld).project(camera);
       const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight;xs.push(sx);const r=Math.max(10,Math.abs(KB.w.y-KB.v.y)/2*innerHeight*1.25),d=Math.hypot(mouse.px-sx,mouse.py-sy);
       if(d<r&&d<bd){bd=d;best=k;bx=sx}}
-    if(best>=0&&best!==KB.last){G[best]=1;snd.key(xs.filter(x=>x<bx).length,xs.length);KB.played++}KB.last=best;return}
+    if(best>=0&&best!==KB.last){G[best]=1;snd.key(xs.filter(x=>x<bx).length,xs.length);KB.played++,mark()}KB.last=best;return}
   const K=KEYS[km];
   for(let k=0;k<K.e.length-1;k++){const a=K.e[k],b=K.e[k+1];if(K.ax==='y'){KB.v.set(0,(a+b)/2,0).applyMatrix4(pts.matrixWorld).project(camera);KB.w.set(K.w,b,0).applyMatrix4(pts.matrixWorld).project(camera)}else{KB.v.set((a+b)/2,K.y,0).applyMatrix4(pts.matrixWorld).project(camera);KB.w.set(b,K.y+K.h,0).applyMatrix4(pts.matrixWorld).project(camera)}
     const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight,hw=Math.abs(KB.w.x-KB.v.x)/2*innerWidth,hh=Math.abs(KB.w.y-KB.v.y)/2*innerHeight;
     if(Math.abs(mouse.px-sx)<=hw&&Math.abs(mouse.py-sy)<=hh){best=k;break}}
-  if(best>=0&&best!==KB.last&&K.notes[best]){G[best]=1;snd.pk(K.notes[best],K.vel);KB.played++}KB.last=best}
+  if(best>=0&&best!==KB.last&&K.notes[best]){G[best]=1;snd.pk(K.notes[best],K.vel);KB.played++,mark()}KB.last=best}
 
 /* the picture: after each frame, read the one pixel under the pointer; bright = something is there */
 let lastPx=0,lastLum=0,lastPxX=-99,lastPxY=-99;
@@ -551,7 +558,7 @@ function frame(now){requestAnimationFrame(frame);const raw=now-last;const dt=Mat
   if(now>4000&&qual>0&&document.visibilityState==='visible'){fpsAcc+=raw;if(++fpsN>=90){const avg=fpsAcc/fpsN;fpsN=0;fpsAcc=0;if(avg>30){qual--;if(qual===1){renderer.setPixelRatio(1);mat.uniforms.uPix.value=1;if(composer)composer.setSize(innerWidth,innerHeight);renderer.setSize(innerWidth,innerHeight)}else{if(after)after.enabled=false;if(bloom)bloom.setSize(innerWidth/2,innerHeight/2)}}}}
   const t=now/1000,sh=scs[cur].dataset.shape;
   mat.uniforms.uTime.value=t;mouse.push*=.985;mat.uniforms.uPush.value+=((RM?0:Math.min(1,mouse.push*1.6))-mat.uniforms.uPush.value)*.08;if(hole){const u=hole.uniforms;u.uS.value+=((RM?0:Math.min(1,mouse.push*1.6))-u.uS.value)*.12;u.uC.value.set(mouse.x+.5,.5-mouse.y);u.uA.value=innerWidth/innerHeight;u.uT.value=t;}mat.uniforms.uMouse.value.set(mouse.x*2,-mouse.y*2);mat.uniforms.uAspect.value=innerWidth/innerHeight;mat.uniforms.uT.value=Math.min(1,(now-morphT0)/morphDur);
-  if(sh==='tunnel'){mat.uniforms.uWarp.value=Math.min(1,mat.uniforms.uWarp.value+dt*.5)}{const near=sh==='tunnel'&&mouse.px>=0&&now-mouse.mv<1500?Math.max(0,1-Math.hypot(mouse.px/innerWidth-.5,(mouse.py/innerHeight-.5)*innerHeight/innerWidth)/.35):0;frame.wb=(frame.wb||0)+(near*1.4-(frame.wb||0))*.05}warpV+=(warpTarget*(1+frame.wb)-warpV)*.04;mat.uniforms.uFlow.value=(mat.uniforms.uFlow.value+dt*warpV)%1000;
+  if(sh==='tunnel'){mat.uniforms.uWarp.value=Math.min(1,mat.uniforms.uWarp.value+dt*.5)}{const near=sh==='tunnel'&&mouse.px>=0&&now-mouse.mv<1500?Math.max(0,1-Math.hypot(mouse.px/innerWidth-.5,(mouse.py/innerHeight-.5)*innerHeight/innerWidth)/.35):0;frame.wb=(frame.wb||0)+(near*1.4-(frame.wb||0))*.05;if(frame.wb>.5)mark()}warpV+=(warpTarget*(1+frame.wb)-warpV)*.04;mat.uniforms.uFlow.value=(mat.uniforms.uFlow.value+dt*warpV)%1000;
   frame.vb=(frame.vb||0)*.97;pts.rotation.y+=dt*(SPIN[sh]||0)*(RM?.2:1)*(1+(sh==='vortex'?frame.vb:0));if(sh==='btc')pts.rotation.z=Math.sin(t*.4)*.05;else pts.rotation.z*=.95;
   if(sh==='vortex')pts.rotation.x+=(-1.05-pts.rotation.x)*.03;else pts.rotation.x+=(0-pts.rotation.x)*.03;
   if(sh==='t21'||sh==='cat'||sh==='sato'||sh==='point'||sh==='tunnel'||sh==='btc'||sh==='end'){pts.rotation.y+=(Math.round(pts.rotation.y/TAU)*TAU-pts.rotation.y)*.04}
