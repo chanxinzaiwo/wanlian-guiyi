@@ -135,9 +135,11 @@ body.en .h.xl[data-t="s10h"]{font-size:clamp(44px,7vw,128px)!important}
 body.en .h[data-t="s6h"]{font-size:clamp(28px,3.6vw,60px)!important}
 body.en .h[data-t="s11h"]{font-size:clamp(30px,4.4vw,76px)!important}
 body.en .h.xl{letter-spacing:.005em}
-body.en .sc .h.xl[data-t="s1h"]{font-size:clamp(44px,7.4vw,136px)}
+body.en .sc .h.xl[data-t="s1h"]{font-size:clamp(40px,6vw,120px)}
+@media (min-width:761px){body.en .sc .h.xl[data-t="s1h"]{white-space:nowrap}body.en .sc:first-child .blk{max-width:96vw}}
 body.en .mont{font-size:clamp(20px,3.1vw,54px);min-width:0;width:min(92vw,24em)}
 body.en .k{letter-spacing:.32em}
+body.en #hint{letter-spacing:.14em}
 .wd{display:inline-block;white-space:nowrap}
 #bLang{font-family:var(--mono);font-size:11px;letter-spacing:.05em}
 .big-n{font-family:var(--grot);font-weight:700;font-size:clamp(56px,11vw,200px);letter-spacing:-.03em;line-height:1;color:transparent;-webkit-text-stroke:0;font-variant-numeric:tabular-nums}
@@ -521,6 +523,7 @@ function go(i){i=Math.max(0,Math.min(NS-1,i));if(i===cur)return;const prev=cur;c
   setTimeout(()=>{if(tok!==goTok)return;scs.forEach((s,j)=>{if(j!==i)s.classList.remove('on','out')});sc.classList.add('on')},prev<0||RM?0:600);
   scs.forEach((s,j)=>s.setAttribute('aria-hidden',j===i?'false':'true'));$('#count').innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b> / '+NS;$('#prog').style.width=((i+1)/NS*100)+'%';
   if(i>0)$('#hint').style.opacity=0;
+  setTimeout(fitHint,60);setTimeout(fitHint,3400);
   document.body.classList.toggle('cine',i>0&&i<NS-1);
   if(prev>=0&&!RM){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
   try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
@@ -671,7 +674,9 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)&
 
 const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想要钢琴声，先点标题下的“打开钢琴声”。这个 ₿ 像一架竖琴，鼠标横着扫过就能弹。", "2009 年 1 月 3 日。强调“没有名字”：没有公司、没有融资、没有发布会。下面打出来的是创世区块真实的哈希，开头十个 0 是算力的证明。开着声音时，心跳声和光点同步；鼠标碰一下光点，它会跳一下。", "区块里那句话是当天《泰晤士报》的头版标题，上面是报头，下面是日期。鼠标上下扫过报纸，每一行是一个音。比特币的第一行字，就是对旧体系的一次存证。", "让链自己流一会儿。每当光流到最近的区块，会响一声，像新区块被确认。可以用鼠标扫过这串区块，每块是一个琴键，从远到近音越来越高。重点是“从未停下”：十几年，全世界没有一个人能让它停。", "地球上的亮点是节点所在的城市。没有任何一个点是“中心”。鼠标碰一下某个城市，光点会从那里发出去，像一笔交易传遍全网。", "两千一百万，写死在代码里。进度条是按今天日期估算的已挖出数量：剩下不到 5%，要再挖一百多年。稀缺性不靠承诺，靠数学。鼠标扫过这串数字，每一位比前一位低一点，像一次次减半。", "先是金色的 OP_CAT，然后笼子落下。2010 年为了堵漏洞，中本聪一次关掉了十五个指令。底下那行是关掉它的那次代码提交，可以在比特币仓库里查到。笼子的每根栏杆都能弹，是一段偏暗的音阶。", "演示：SATO 和 SHI 拼成 SATOSHI，下面那行就是它的算式。它的全部功能就是这个，十几行代码。SATOSHI 七个字母也能用鼠标弹出一句上行旋律。", "拼接让脚本能读懂交易本身，于是有了契约、保险库、证明验证。下面六个标签点到为止，它们会依次亮起，各配一个音。上面那个结有六段颜色，正好对应这六种能力，鼠标碰到哪一段，对应的标签就亮。", "全场的题眼。旋臂转过时会像八音盒一样响。鼠标碰一下星系中心，所有旋臂会加速卷向中心。别的链负责速度和花样，比特币负责最后那句“算数”。", "这一幕交给画面。请观众把鼠标移进中间的圆环，越靠近中心飞得越快。这一页按“下一页”会先推进下一句字幕并加速一下，最后一句“因为它们，确实会”之后再翻页。", "收束：比特币不是又一条链，而是所有链围绕的那个中心。外面的两圈轨道，就是围绕它运转的一切。鼠标横扫星球，可以弹出一段上行琶音。", "结尾回到最朴素的一句话。停三秒，说谢谢。下面的“分享”可以直接把链接发给别人。"];let notesOn=false;function showNotes(){const n=$('#notes');n.hidden=!notesOn;if(notesOn)n.innerHTML='<b>'+(en()?EN.notesHead.replace('{n}',String(cur+1).padStart(2,'0')):'备注 '+String(cur+1).padStart(2,'0')+' · 按 N 关闭')+'</b>'+(en()?EN.notes[cur]:NOTES[cur])}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'){notesOn=!notesOn;showNotes()}});
-function setLang(l){LANG=l;try{localStorage.setItem('wl-lang',l)}catch(e){}applyLang();setSup();const b=$('#bh');if(b)b.textContent=fmtBh(BHV);const g=$('#gh small');if(g)g.textContent=en()?EN.hashCap:'区块 #0 的指纹 · 开头十个 0';showNotes();
+function fitHint(){const h=$('#hint');if(!h||cur!==0)return;h.style.visibility='';const r=h.getBoundingClientRect();if(!r.width)return;let bot=0;scs[0].querySelectorAll('.blk > *').forEach(e=>{const q=e.getBoundingClientRect();if(q.height&&getComputedStyle(e).display!=='none')bot=Math.max(bot,q.bottom)});
+  if(r.top<bot+14||r.left<8||r.right>innerWidth-8)h.style.visibility='hidden'}
+function setLang(l){LANG=l;try{localStorage.setItem('wl-lang',l)}catch(e){}applyLang();setSup();setTimeout(fitHint,60);const b=$('#bh');if(b)b.textContent=fmtBh(BHV);const g=$('#gh small');if(g)g.textContent=en()?EN.hashCap:'区块 #0 的指纹 · 开头十个 0';showNotes();
   try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',l);history.replaceState(null,'',u)}}catch(e){}}
 function helpToggle(v){const h=$('#help');h.hidden=v==null?!h.hidden:!v}
 $('#bHelp').onclick=e=>{e.stopPropagation();helpToggle()};$('#help').addEventListener('click',e=>{if(e.target.id==='help')helpToggle(false)});
@@ -688,7 +693,7 @@ function touchAim(){mouse.px=tp.x;mouse.py=tp.y;mouse.mv=performance.now();mouse
 addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tp.x=tx;tp.y=ty;tplay=false;clearTimeout(tpT);if(e.target.closest&&e.target.closest('button'))return;tpT=setTimeout(()=>{if(tx!=null){tplay=true;touchAim()}},280)},{passive:true});
 addEventListener('touchmove',e=>{const t=e.touches[0];tp.x=t.clientX;tp.y=t.clientY;if(tplay){touchAim();return}if(Math.hypot(tp.x-tx,tp.y-ty)>12)clearTimeout(tpT)},{passive:true});
 addEventListener('touchend',e=>{clearTimeout(tpT);if(tx==null)return;if(tplay){tplay=false;tx=null;noClick=performance.now();setTimeout(()=>{mouse.px=-1},400);return}const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>45)(d<0?fwd():go(cur-1));tx=null},{passive:true});
-addEventListener('resize',()=>{if(!renderer||!innerWidth||!innerHeight)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer)composer.setSize(innerWidth,innerHeight);if(cur>=0)setCam(scs[cur])});
+addEventListener('resize',()=>{if(!renderer||!innerWidth||!innerHeight)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer)composer.setSize(innerWidth,innerHeight);if(cur>=0)setCam(scs[cur]);fitHint()});
 let idleT=null;function wake(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(!document.querySelector('.nav:hover,.nav:focus-within'))document.body.classList.add('idle')},3200)}['pointermove','keydown','touchstart','click'].forEach(e=>addEventListener(e,wake,{passive:true}));wake();
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s(\d+)$/);if(m)go(+m[1]-1)});
 
