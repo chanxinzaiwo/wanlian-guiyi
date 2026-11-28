@@ -4,8 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一：十三幕粒子宇宙放映。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chanxinzaiwo.github.io/wanlian-guiyi/">
 <meta property="og:title" content="万链归一 · 无限">
 <meta property="og:description" content="比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。">
+<meta property="og:image" content="https://chanxinzaiwo.github.io/wanlian-guiyi/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="万链归一 · 无限">
+<meta name="twitter:description" content="比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。">
+<meta name="twitter:image" content="https://chanxinzaiwo.github.io/wanlian-guiyi/og.jpg">
 <meta name="theme-color" content="#030205">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23030205%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%23F7931A%22 font-family=%22Arial%22 font-weight=%22700%22%3E%E2%82%BF%3C/text%3E%3C/svg%3E">
 <title>万链归一 · 无限</title>
@@ -23,7 +32,7 @@
   color-scheme:dark;
 }
 html,body{height:100%;margin:0;background:radial-gradient(ellipse at 50% 55%,#1a0f04 0%,var(--void) 60%);color:var(--paper);overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased;cursor:default}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
 @media (pointer:fine){#gl{cursor:none}}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 110% 85% at 50% 50%,transparent 40%,rgba(0,0,0,.85) 100%)}
 .grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
@@ -127,7 +136,7 @@ body.cine .bars{height:7vh}
 #hint{white-space:nowrap;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));transition:opacity .8s}
 #playHint{left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));color:var(--mute);letter-spacing:.3em;opacity:0;transition:opacity 1s}
 #playHint.on{opacity:.8}
-@media (pointer:coarse){#playHint{display:none}}
+@media (max-width:760px){#playHint{bottom:calc(70px + env(safe-area-inset-bottom,0px));letter-spacing:.15em;font-size:10px}}
 #hint kbd{font-family:var(--mono);border:1px solid rgba(246,239,226,.25);padding:2px 7px;color:var(--paper);margin:0 4px;letter-spacing:0}
 .nav{position:fixed;z-index:8;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(20px,env(safe-area-inset-right,0px));display:flex;gap:8px}
 .nav button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;color:var(--mute);border:1px solid rgba(246,239,226,.14);font-size:14px;transition:all .2s;background:rgba(0,0,0,.3)}
@@ -296,7 +305,7 @@ function buildShapes(){
 let PK=null,hole=null,renderer,scene,camera,composer,bloom,after,film,pts,geo,mat,stars,streaks,SK=null,neb=[];
 function initGL(){
   renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x030205,1);
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(Math.max(1,innerWidth),Math.max(1,innerHeight));renderer.setClearColor(0x030205,1);
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,5000);camera.position.set(0,0,600);
   geo=new THREE.BufferGeometry();
   const z=new Float32Array(N*3),rnd=new Float32Array(N);for(let i=0;i<N;i++)rnd[i]=R();
@@ -355,7 +364,7 @@ function initGL(){
         vec3 disk=mix(warm,hot,smoothstep(R*5.,R*1.2,abs(q.x)))*(by*.2+exp(-pow(q.y/(R*.55),2.))*.04)*bx*tex*dop;
         col=col*(1.-hole*uS)+(halo*(1.-hole)+disk)*uS;
         gl_FragColor=vec4(col,1.);}`});composer.addPass(hole)}
-    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),1.25,.7,.05);composer.addPass(bloom);
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(Math.max(1,innerWidth),Math.max(1,innerHeight)),1.25,.7,.05);composer.addPass(bloom);
     if(THREE.ShaderPass){film=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uAmt:{value:.012}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform sampler2D tDiffuse;uniform float uAmt;varying vec2 vUv;void main(){vec2 d=vUv-.5;float r=dot(d,d);vec2 o=d*(r*4.)*uAmt;vec3 c=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);c*=1.-r*.55;c=c*(1.+.06*c);gl_FragColor=vec4(c,1.);}'});composer.addPass(film)}}
 }
@@ -486,7 +495,7 @@ const KB={v:new THREE.Vector3(),w:new THREE.Vector3(),last:-1,mode:'',played:0};
 function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=0;k<16;k++)G[k]*=.95;
   const sh=scs[cur].dataset.shape,km=sh==='chain'?'chain':KEYS[mood]?mood:'';U.uKS.value+=((km&&mat.uniforms.uT.value>.98?1:0)-U.uKS.value)*.1;
   if(km!==KB.mode){KB.mode=km;KB.last=-1;for(let k=0;k<16;k++)G[k]=0;if(km&&km!=='chain'){const E=KEYS[km].e;for(let k=0;k<17;k++)U.uKE.value[k]=k<E.length?E[k]:1e4;U.uKAx.value=1}else U.uKAx.value=0}
-  { const h=$('#playHint'),show=!!km&&KB.played<4&&tIn>3&&U.uT.value>.98&&cur>0;const tx=snd.on?'↔ 用鼠标扫过画面，可以弹奏':'♪ 打开声音，用鼠标扫过画面就能弹奏';if(show&&h.textContent!==tx)h.textContent=tx;h.classList.toggle('on',show) }
+  { const h=$('#playHint'),show=!!km&&KB.played<4&&tIn>3&&U.uT.value>.98&&cur>0;const tch=matchMedia('(pointer:coarse)').matches,tx=snd.on?(tch?'↔ 长按画面再滑动，可以弹奏':'↔ 用鼠标扫过画面，可以弹奏'):(tch?'♪ 打开声音，长按画面滑动就能弹奏':'♪ 打开声音，用鼠标扫过画面就能弹奏');if(show&&h.textContent!==tx)h.textContent=tx;h.classList.toggle('on',show) }
   if(!km||tIn<1.5||U.uT.value<.98||mouse.px<0||now-mouse.mv>4000){KB.last=-1;return}
   pts.updateMatrixWorld();let best=-1,bd=1e9;
   if(km==='chain'){const t=now/1000,xs=[];let bx=0;
@@ -553,11 +562,15 @@ const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想�
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'){notesOn=!notesOn;showNotes()}});
 /* ===================== input ===================== */
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(NS-1)});
-$('#gl').addEventListener('click',()=>go(cur+1));
+$('#gl').addEventListener('click',()=>{if(performance.now()-noClick<600)return;go(cur+1)});
 let wheelLock=0;addEventListener('wheel',e=>{const n=performance.now();if(n<wheelLock||Math.abs(e.deltaY)<24)return;wheelLock=n+1100;go(cur+(e.deltaY>0?1:-1))},{passive:true});
 $('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);
-let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>45)go(cur+(d<0?1:-1));tx=null},{passive:true});
-addEventListener('resize',()=>{if(!renderer)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer)composer.setSize(innerWidth,innerHeight);if(cur>=0)setCam(scs[cur])});
+let tx=null,ty=0,tplay=false,tpT=null,noClick=0;const tp={x:0,y:0};
+function touchAim(){mouse.px=tp.x;mouse.py=tp.y;mouse.mv=performance.now();mouse.x=tp.x/innerWidth-.5;mouse.y=tp.y/innerHeight-.5;mouse.push=1;hovText()}
+addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tp.x=tx;tp.y=ty;tplay=false;clearTimeout(tpT);if(e.target.closest&&e.target.closest('button'))return;tpT=setTimeout(()=>{if(tx!=null){tplay=true;touchAim()}},280)},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];tp.x=t.clientX;tp.y=t.clientY;if(tplay){touchAim();return}if(Math.hypot(tp.x-tx,tp.y-ty)>12)clearTimeout(tpT)},{passive:true});
+addEventListener('touchend',e=>{clearTimeout(tpT);if(tx==null)return;if(tplay){tplay=false;tx=null;noClick=performance.now();setTimeout(()=>{mouse.px=-1},400);return}const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>45)go(cur+(d<0?1:-1));tx=null},{passive:true});
+addEventListener('resize',()=>{if(!renderer||!innerWidth||!innerHeight)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer)composer.setSize(innerWidth,innerHeight);if(cur>=0)setCam(scs[cur])});
 let idleT=null;function wake(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(!document.querySelector('.nav:hover,.nav:focus-within'))document.body.classList.add('idle')},3200)}['pointermove','keydown','touchstart','click'].forEach(e=>addEventListener(e,wake,{passive:true}));wake();
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s(\d+)$/);if(m)go(+m[1]-1)});
 
