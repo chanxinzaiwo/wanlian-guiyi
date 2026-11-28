@@ -322,7 +322,7 @@ function initGL(){
         float ang=mid*uTwist*(.5+aR);float cs=cos(ang),sn=sin(ang);p.xz=mat2(cs,-sn,sn,cs)*p.xz;p*=1.+mid*.22;p+=n*mid*uSwirl;
         p+=vec3(sin(uTime*.7+aR*40.),cos(uTime*.6+aR*30.),sin(uTime*.5+aR*20.))*.35;
         p.z=mix(p.z,mod(p.z+uFlow+920.,1000.)-920.,uWarp*k);float cz=mod(p.z+uTime*14.+440.,480.)-440.;p.z=mix(p.z,cz,uChain*k);
-        vC=mix(cFrom,cTo,k)*(1.+mid*.6)*(.9+.1*sin(uTime*(1.2+aR*3.)+aR*91.));vC*=mix(1.,.08+.92*smoothstep(-440.,-60.,p.z)*smoothstep(60.,20.,p.z),uChain*k);vC*=1.+uChain*k*1.3*exp(-pow((p.z-(mod(uTime*95.,520.)-470.))/9.,2.));if(uKS>.001){float gl=0.;if(uKAx<.5){int bi=int(clamp(floor((55.-aTo.z)/30.),0.,15.));for(int q=0;q<16;q++){if(q==bi)gl=uGl[q];}}else{for(int q=0;q<16;q++){if(aTo.x>=uKE[q]&&aTo.x<uKE[q+1])gl=uGl[q];}}vC*=1.+uKS*k*gl*3.2;vC+=vec3(1.,.85,.6)*uKS*k*gl*.5;}
+        vC=mix(cFrom,cTo,k)*(1.+mid*.6)*(.9+.1*sin(uTime*(1.2+aR*3.)+aR*91.));vC*=mix(1.,.08+.92*smoothstep(-440.,-60.,p.z)*smoothstep(60.,20.,p.z),uChain*k);vC*=1.+uChain*k*1.3*exp(-pow((p.z-(mod(uTime*95.,520.)-470.))/9.,2.));if(uKS>.001){float gl=0.;if(uKAx<.5){int bi=int(clamp(floor((55.-aTo.z)/30.),0.,15.));for(int q=0;q<16;q++){if(q==bi)gl=uGl[q];}}else{float kv=uKAx>1.5?aTo.y:aTo.x;for(int q=0;q<16;q++){if(kv>=uKE[q]&&kv<uKE[q+1])gl=uGl[q];}}vC*=1.+uKS*k*gl*3.2;vC+=vec3(1.,.85,.6)*uKS*k*gl*.5;}
         p+=normalize(p+vec3(.001))*sin(uTime*1.6+aR*31.)*1.6*uBreath*k;
         vec4 mv=modelViewMatrix*vec4(p,1.);float coc=clamp(abs(-mv.z-uFocus)/uFocus,0.,1.6)*uDof;gl_PointSize=uSize*uPix*(.55+aR*.9)*140./max(1.,-mv.z)*(1.+coc*2.6);vA=1./(1.+coc*coc*7.);gl_Position=projectionMatrix*mv;
         vec2 nd=gl_Position.xy/gl_Position.w;vec2 df=(nd-uMouse)*vec2(uAspect,1.);float dd=length(df);float pf=smoothstep(.34,0.,dd)*uPush;gl_Position.xy-=normalize(df+vec2(1e-4))/vec2(uAspect,1.)*pf*min(dd,.34)*.55*gl_Position.w;vC*=1.-pf*.55;}`,
@@ -490,12 +490,22 @@ const KEYS={};function buildKeys(){
   /* 21,000,000: each digit an octave-step lower, like the reward halving; commas are silent */
   { const e=edgesOf('B','700 @px "Space Grotesk",Arial,sans-serif',300),l=e[0]-4,r=e[1]+4;KEYS.btc={e:Array.from({length:9},(_,i)=>l+(r-l)*i/8),y:2,h:44,notes:[57,60,62,64,67,69,72,76],vel:.28} }
   KEYS.star={e:Array.from({length:9},(_,i)=>-48+12*i),y:0,h:42,notes:[60,64,67,71,72,76,79,84],vel:.26};
+  KEYS.block={ax:'y',e:[-19,-12.5,-4.2,4.2,12.5,21],w:31,notes:[57,60,64,67,72],vel:.3};
   KEYS.t21={e:edgesOf('21,000,000','700 @px "Space Grotesk",Arial,sans-serif',170),y:14,h:16,notes:[84,81,0,79,76,74,0,72,69,67],vel:.28}}
-const KB={v:new THREE.Vector3(),w:new THREE.Vector3(),last:-1,mode:'',played:0};
+const KB={v:new THREE.Vector3(),w:new THREE.Vector3(),last:-1,mode:'',played:0,dotT:0,swept:-1};
+function spark(x,y){if(RM)return;const sp=document.createElement('i');sp.style.left=x+'px';sp.style.top=y+'px';$('#sparks').appendChild(sp);setTimeout(()=>sp.remove(),950)}
+function dotTouch(now){if(scs[cur].dataset.shape!=='point'||tIn<2||mouse.px<0||now-mouse.mv>300||now-KB.dotT<700)return;
+  KB.v.set(0,0,0).applyMatrix4(pts.matrixWorld).project(camera);const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight;
+  if(Math.hypot(mouse.px-sx,mouse.py-sy)<46){KB.dotT=now;pts.scale.setScalar(1.7);snd.pk(57,.34);snd.pk(64,.2);spark(sx,sy)}}
+/* in auto-play the film plays its own keyboards once, so an audience sees what they can do */
+function autoSweep(km){if(KB.swept===cur)return;KB.swept=cur;const sc=scs[cur],G=mat.uniforms.uGl.value;
+  if(km==='chain'){for(let j=0;j<12;j++)setTimeout(()=>{if(scs[cur]!==sc)return;const t=performance.now()/1000;const ks=[...Array(16).keys()].map(k=>[k,((40-30*k+t*14+440)%480+480)%480-440]).filter(a=>a[1]>-380).sort((a,b)=>a[1]-b[1]);const it=ks[Math.min(j,ks.length-1)];G[it[0]]=1;snd.key(j,ks.length)},j*150);return}
+  const K=KEYS[km],n=K.e.length-1;for(let k=0;k<n;k++)setTimeout(()=>{if(scs[cur]!==sc)return;G[k]=1;if(K.notes[k])snd.pk(K.notes[k],K.vel)},k*(n>8?140:190))}
 function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=0;k<16;k++)G[k]*=.95;
   const sh=scs[cur].dataset.shape,km=sh==='chain'?'chain':KEYS[mood]?mood:'';U.uKS.value+=((km&&mat.uniforms.uT.value>.98?1:0)-U.uKS.value)*.1;
-  if(km!==KB.mode){KB.mode=km;KB.last=-1;for(let k=0;k<16;k++)G[k]=0;if(km&&km!=='chain'){const E=KEYS[km].e;for(let k=0;k<17;k++)U.uKE.value[k]=k<E.length?E[k]:1e4;U.uKAx.value=1}else U.uKAx.value=0}
+  if(km!==KB.mode){KB.mode=km;KB.last=-1;for(let k=0;k<16;k++)G[k]=0;if(km&&km!=='chain'){const E=KEYS[km].e;for(let k=0;k<17;k++)U.uKE.value[k]=k<E.length?E[k]:1e4;U.uKAx.value=KEYS[km].ax==='y'?2:1}else U.uKAx.value=0}
   { const h=$('#playHint'),show=!!km&&KB.played<4&&tIn>3&&U.uT.value>.98&&cur>0;const tch=matchMedia('(pointer:coarse)').matches,tx=snd.on?(tch?'↔ 长按画面再滑动，可以弹奏':'↔ 用鼠标扫过画面，可以弹奏'):(tch?'♪ 打开声音，长按画面滑动就能弹奏':'♪ 打开声音，用鼠标扫过画面就能弹奏');if(show&&h.textContent!==tx)h.textContent=tx;h.classList.toggle('on',show) }
+  if(km&&auto&&tIn>6.4&&U.uT.value>.98)autoSweep(km);
   if(!km||tIn<1.5||U.uT.value<.98||mouse.px<0||now-mouse.mv>4000){KB.last=-1;return}
   pts.updateMatrixWorld();let best=-1,bd=1e9;
   if(km==='chain'){const t=now/1000,xs=[];let bx=0;
@@ -505,7 +515,7 @@ function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=
       if(d<r&&d<bd){bd=d;best=k;bx=sx}}
     if(best>=0&&best!==KB.last){G[best]=1;snd.key(xs.filter(x=>x<bx).length,xs.length);KB.played++}KB.last=best;return}
   const K=KEYS[km];
-  for(let k=0;k<K.e.length-1;k++){const a=K.e[k],b=K.e[k+1];KB.v.set((a+b)/2,K.y,0).applyMatrix4(pts.matrixWorld).project(camera);KB.w.set(b,K.y+K.h,0).applyMatrix4(pts.matrixWorld).project(camera);
+  for(let k=0;k<K.e.length-1;k++){const a=K.e[k],b=K.e[k+1];if(K.ax==='y'){KB.v.set(0,(a+b)/2,0).applyMatrix4(pts.matrixWorld).project(camera);KB.w.set(K.w,b,0).applyMatrix4(pts.matrixWorld).project(camera)}else{KB.v.set((a+b)/2,K.y,0).applyMatrix4(pts.matrixWorld).project(camera);KB.w.set(b,K.y+K.h,0).applyMatrix4(pts.matrixWorld).project(camera)}
     const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight,hw=Math.abs(KB.w.x-KB.v.x)/2*innerWidth,hh=Math.abs(KB.w.y-KB.v.y)/2*innerHeight;
     if(Math.abs(mouse.px-sx)<=hw&&Math.abs(mouse.py-sy)<=hh){best=k;break}}
   if(best>=0&&best!==KB.last&&K.notes[best]){G[best]=1;snd.pk(K.notes[best],K.vel);KB.played++}KB.last=best}
@@ -545,7 +555,7 @@ function frame(now){requestAnimationFrame(frame);const raw=now-last;const dt=Mat
   if(PK){const on=sh==='globe'&&tIn>1.6?1:0;PK.obj.material.opacity+=(on-PK.obj.material.opacity)*.05;
     if(PK.obj.material.opacity>.01){PK.list.forEach((o,i)=>{o.u+=dt*o.v;if(o.u>1){o.u=0;if(sh==='globe'&&now-(PK.lastPing||0)>1100+((i*37)%5)*120){const ry=pts.rotation.y,zf=-o.B.x*Math.sin(ry)+o.B.z*Math.cos(ry);if(zf>.25){PK.lastPing=now;PK.pn=(PK.pn||0)+[1,2,3,-1,2,-2][i%6];snd.ping(PK.pn)}}}for(let j=0;j<PK.TR;j++){const v=PK.at(o,Math.max(0,o.u-j*.012),PK.tmp),q=(i*PK.TR+j)*3;PK.p[q]=v.x;PK.p[q+1]=v.y;PK.p[q+2]=v.z}});PK.obj.geometry.attributes.position.needsUpdate=true}}
   if(bloom)bloom.strength=1.15+Math.sin(t*.6)*.08+(sh==='tunnel'?(warpV-380)/1400:0);
-  if(composer)composer.render();else renderer.render(scene,camera);chainKeys(now);hovImage(now);}
+  if(composer)composer.render();else renderer.render(scene,camera);chainKeys(now);dotTouch(now);hovImage(now);}
 
 
 /* ===================== film mode / fullscreen / sound buttons ===================== */
@@ -558,7 +568,7 @@ document.addEventListener('fullscreenchange',()=>$('#bFull').classList.toggle('a
 $('#again').onclick=()=>go(0);$('#bHome').onclick=()=>go(0);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)&&!e.metaKey&&!e.ctrlKey){go(k==='0'?9:+k-1);return}if(k==='p')setAuto(!auto);else if(k==='f')full();else if(k==='m')$('#bSnd').click()});
 
-const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想要钢琴声，先点标题下的“打开钢琴声”。这个 ₿ 像一架竖琴，鼠标横着扫过就能弹。", "2009 年 1 月 3 日。强调“没有名字”：没有公司、没有融资、没有发布会。下面打出来的是创世区块真实的哈希，开头十个 0 是算力的证明。开着声音时，心跳声和光点同步。", "区块里那句话是当天《泰晤士报》的头版标题，上面是报头，下面是日期。比特币的第一行字，就是对旧体系的一次存证。", "让链自己流一会儿。每当光流到最近的区块，会响一声，像新区块被确认。可以用鼠标扫过这串区块，每块是一个琴键，从远到近音越来越高。重点是“从未停下”：十几年，全世界没有一个人能让它停。", "地球上的亮点是节点所在的城市。没有任何一个点是“中心”。", "两千一百万，写死在代码里。进度条是按今天日期估算的已挖出数量：剩下不到 5%，要再挖一百多年。稀缺性不靠承诺，靠数学。鼠标扫过这串数字，每一位比前一位低一点，像一次次减半。", "先是金色的 OP_CAT，然后笼子落下。2010 年为了堵漏洞，中本聪一次关掉了十五个指令。底下那行是关掉它的那次代码提交，可以在比特币仓库里查到。笼子的每根栏杆都能弹，是一段偏暗的音阶。", "演示：SATO 和 SHI 拼成 SATOSHI，下面那行就是它的算式。它的全部功能就是这个，十几行代码。SATOSHI 七个字母也能用鼠标弹出一句上行旋律。", "拼接让脚本能读懂交易本身，于是有了契约、保险库、证明验证。下面六个标签点到为止，它们会依次亮起，各配一个音。", "全场的题眼。旋臂转过时会像八音盒一样响。别的链负责速度和花样，比特币负责最后那句“算数”。", "这一幕交给画面。每句话出来时停一拍，最后一句“因为它们，确实会”说完再翻页。", "收束：比特币不是又一条链，而是所有链围绕的那个中心。外面的两圈轨道，就是围绕它运转的一切。鼠标横扫星球，可以弹出一段上行琶音。", "结尾回到最朴素的一句话。停三秒，说谢谢。"];let notesOn=false;function showNotes(){const n=$('#notes');n.hidden=!notesOn;if(notesOn)n.innerHTML='<b>备注 '+String(cur+1).padStart(2,'0')+' · 按 N 关闭</b>'+NOTES[cur]}
+const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想要钢琴声，先点标题下的“打开钢琴声”。这个 ₿ 像一架竖琴，鼠标横着扫过就能弹。", "2009 年 1 月 3 日。强调“没有名字”：没有公司、没有融资、没有发布会。下面打出来的是创世区块真实的哈希，开头十个 0 是算力的证明。开着声音时，心跳声和光点同步；鼠标碰一下光点，它会跳一下。", "区块里那句话是当天《泰晤士报》的头版标题，上面是报头，下面是日期。鼠标上下扫过报纸，每一行是一个音。比特币的第一行字，就是对旧体系的一次存证。", "让链自己流一会儿。每当光流到最近的区块，会响一声，像新区块被确认。可以用鼠标扫过这串区块，每块是一个琴键，从远到近音越来越高。重点是“从未停下”：十几年，全世界没有一个人能让它停。", "地球上的亮点是节点所在的城市。没有任何一个点是“中心”。", "两千一百万，写死在代码里。进度条是按今天日期估算的已挖出数量：剩下不到 5%，要再挖一百多年。稀缺性不靠承诺，靠数学。鼠标扫过这串数字，每一位比前一位低一点，像一次次减半。", "先是金色的 OP_CAT，然后笼子落下。2010 年为了堵漏洞，中本聪一次关掉了十五个指令。底下那行是关掉它的那次代码提交，可以在比特币仓库里查到。笼子的每根栏杆都能弹，是一段偏暗的音阶。", "演示：SATO 和 SHI 拼成 SATOSHI，下面那行就是它的算式。它的全部功能就是这个，十几行代码。SATOSHI 七个字母也能用鼠标弹出一句上行旋律。", "拼接让脚本能读懂交易本身，于是有了契约、保险库、证明验证。下面六个标签点到为止，它们会依次亮起，各配一个音。", "全场的题眼。旋臂转过时会像八音盒一样响。别的链负责速度和花样，比特币负责最后那句“算数”。", "这一幕交给画面。每句话出来时停一拍，最后一句“因为它们，确实会”说完再翻页。", "收束：比特币不是又一条链，而是所有链围绕的那个中心。外面的两圈轨道，就是围绕它运转的一切。鼠标横扫星球，可以弹出一段上行琶音。", "结尾回到最朴素的一句话。停三秒，说谢谢。"];let notesOn=false;function showNotes(){const n=$('#notes');n.hidden=!notesOn;if(notesOn)n.innerHTML='<b>备注 '+String(cur+1).padStart(2,'0')+' · 按 N 关闭</b>'+NOTES[cur]}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'){notesOn=!notesOn;showNotes()}});
 /* ===================== input ===================== */
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(NS-1)});
