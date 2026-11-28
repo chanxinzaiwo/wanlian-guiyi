@@ -19,7 +19,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23030205%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%23F7931A%22 font-family=%22Arial%22 font-weight=%22700%22%3E%E2%82%BF%3C/text%3E%3C/svg%3E">
 <title>万链归一 · 无限</title>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" data-f media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* 布局：全屏粒子宇宙 + 极少量巨型文字；每个场景一句话 */
 :root{
@@ -221,17 +221,8 @@ body.snd .sndInv{display:none}
   </section>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/AfterimageShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/AfterimagePass.js"></script>
 <script>
-(function(){
+window.__main=function(){
 'use strict';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
@@ -613,11 +604,17 @@ let idleT=null;function wake(){document.body.classList.remove('idle');clearTimeo
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s(\d+)$/);if(m)go(+m[1]-1)});
 
 let SUP=0;function start(){try{const h=840000+Math.floor((Date.now()-Date.UTC(2024,3,20,0,9))/600000);$('#bh').textContent=Math.max(90,Math.floor(h/10000));let r=50,left=h;while(left>0&&r>1e-8){const n=Math.min(left,210000);SUP+=n*r;left-=n;r/=2}$('#supT').textContent='已经挖出约 '+(SUP/1e4).toFixed(0)+' 万枚 · '+(SUP/21e6*100).toFixed(1)+'%'}catch(e){}
-  if(typeof THREE!=='undefined'){try{initGL();buildShapes();buildKeys();geo.attributes.aFrom.array.set(SHAPES.point.p);geo.attributes.cFrom.array.set(SHAPES.point.c);geo.attributes.aTo.array.set(SHAPES.point.p);geo.attributes.cTo.array.set(SHAPES.point.c);}catch(e){console.error(e);pts=null}}
+  if(typeof THREE!=='undefined'&&!THREE.__stub){try{initGL();buildShapes();buildKeys();geo.attributes.aFrom.array.set(SHAPES.point.p);geo.attributes.cFrom.array.set(SHAPES.point.c);geo.attributes.aTo.array.set(SHAPES.point.p);geo.attributes.cTo.array.set(SHAPES.point.c);}catch(e){console.error(e);pts=null}}
   const m=location.hash.match(/^#s(\d+)$/);go(m?Math.min(NS,+m[1])-1:0);$('#load').classList.add('done');requestAnimationFrame(frame)}
-const fonts=document.fonts?Promise.race([Promise.all(['900 80px "Space Grotesk"','700 80px "Space Grotesk"','700 80px "JetBrains Mono"','900 40px "Noto Serif SC"'].map(f=>document.fonts.load(f,'₿21SATOHI'))),new Promise(r=>setTimeout(r,3000))]):Promise.resolve();
+const css=document.querySelector('link[data-f]'),cssReady=new Promise(r=>{if(!css||css.sheet&&css.media==='all')return r();css.addEventListener('load',r);css.addEventListener('error',r);setTimeout(r,2500)});
+const fonts=document.fonts?cssReady.then(()=>Promise.race([Promise.all(['900 80px "Space Grotesk"','700 80px "Space Grotesk"','700 80px "JetBrains Mono"','900 40px "Noto Serif SC"'].map(f=>document.fonts.load(f,'₿21SATOHI'))),new Promise(r=>setTimeout(r,3000))])):Promise.resolve();
 fonts.catch(()=>{}).then(start);
-})();
+};
+/* load the 3D engine in parallel (in order), never wait forever: after 9 s the film starts without particles */
+(function(){const LIBS=['vendor/three-r128-bundle.js'];let left=LIBS.length,ran=false;
+  const run=()=>{if(ran)return;ran=true;if(typeof THREE==='undefined'){window.THREE={__stub:true,Vector3:class{constructor(x,y,z){this.x=x||0;this.y=y||0;this.z=z||0}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}},Vector2:class{constructor(x,y){this.x=x||0;this.y=y||0}set(x,y){this.x=x;this.y=y;return this}}}}window.__main()};
+  LIBS.forEach(u=>{const sc=document.createElement('script');sc.src=u;sc.async=false;sc.onload=sc.onerror=()=>{if(--left<=0)run()};document.head.appendChild(sc)});
+  setTimeout(run,9000)})();
 </script>
 
 </body>
