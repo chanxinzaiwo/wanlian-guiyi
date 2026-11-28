@@ -173,7 +173,7 @@ body.snd .sndInv{display:none}
 <div id="ring"></div><div id="sparks" aria-hidden="true"></div>
 <div class="hud" id="brand"><i></i>OP_CAT LABS</div>
 <div class="hud" id="count"><b>01</b> / 13</div>
-<div class="hud" id="hint"><kbd>→</kbd> 前进 · <kbd>1</kbd>–<kbd>0</kbd> 跳页 · <kbd>P</kbd> 自动放映 · <kbd>M</kbd> 声音 · <kbd>F</kbd> 全屏 · <kbd>N</kbd> 备注</div>
+<div class="hud" id="hint"><kbd>→</kbd> 前进 · <kbd>1</kbd>–<kbd>0</kbd> 跳页 · <kbd>P</kbd> 自动放映 · <kbd>M</kbd> 声音 · <kbd>K</kbd> 弹奏 · <kbd>F</kbd> 全屏 · <kbd>N</kbd> 备注</div>
 <div id="prog"></div><div class="hud" id="playHint" aria-hidden="true"></div>
 <div class="nav"><button id="bSnd" aria-label="声音" title="声音（M）">♪</button><button id="bPlay" aria-label="自动放映" title="自动放映（P）">▶</button><button id="bFull" aria-label="全屏" title="全屏（F）">⛶</button><span class="sep"></span><button id="bHome" aria-label="回到第一页" title="回到第一页（Home）">⏮</button><button id="prev" aria-label="上一幕">←</button><button id="next" aria-label="下一幕">→</button></div>
 
@@ -412,6 +412,7 @@ const snd=(function(){let AC=null,master=null,rev=null,on=false,tm=null;
     block(){play(84,.16,0);play(79,.1,.07)},
     /* chain keyboard: left to right is a C-major scale, two octaves */
     pk(m,v){play(m,v,0)},
+    pkAt(m,v,w){play(m,v,w)},
     key(rank,n){const S=[57,59,60,62,64,65,67,69,71,72,74,76,77,79,81,83,84],m=S[Math.max(0,Math.min(S.length-1,S.length-n+rank))];play(m,.3,0);return m},
     /* a packet lands on a city facing us: higher latitude, higher note */
     ping(k){play([67,71,74,79,83,86][((k%6)+6)%6],.08,0)},
@@ -500,7 +501,16 @@ function cityTouch(now){if(!PK||scs[cur].dataset.shape!=='globe'||tIn<2||mouse.p
     const sx=(w.x+1)/2*innerWidth,sy=(1-w.y)/2*innerHeight;if(Math.hypot(mouse.px-sx,mouse.py-sy)>22)continue;
     PK.hitT[c]=now;spark(sx,sy);snd.pk([67,71,74,79,83,86][Math.max(0,Math.min(5,Math.round((PK.lat[c]+40)/100*5)))],.3);
     let k=0;for(const o of PK.list){if(k>=8)break;if(Math.random()<.35){o.A=PK.cities[c];let b=c;while(b===c)b=(Math.random()*PK.cities.length)|0;o.B=PK.cities[b];o.u=0;k++}}break}}
-const KB={v:new THREE.Vector3(),w:new THREE.Vector3(),last:-1,mode:'',played:0,dotT:0,swept:-1};
+/* the knot: six coloured strands are the six abilities below it; touch a strand, its ability lights up */
+function knotTouch(now){if(scs[cur].dataset.shape!=='knot'||tIn<2.5||mouse.px<0||now-mouse.mv>300||mat.uniforms.uT.value<.98)return;pts.updateMatrixWorld();let best=-1,bd=26;
+  for(let j=0;j<96;j++){const t=(j+.5)/96*TAU,rr=46+15*Math.cos(5*t);KB.v.set(rr*Math.cos(3*t),rr*Math.sin(3*t),12*Math.sin(5*t)*2.2).applyMatrix4(pts.matrixWorld).project(camera);
+    const d=Math.hypot(mouse.px-(KB.v.x+1)/2*innerWidth,mouse.py-(1-KB.v.y)/2*innerHeight);if(d<bd){bd=d;best=(j/16)|0}}
+  if(best<0||best===KB.knot)return;KB.knot=best;const tg=scs[cur].querySelectorAll('.tags span')[best];if(tg&&!RM){tg.classList.remove('hv');void tg.offsetWidth;tg.classList.add('hv');setTimeout(()=>tg.classList.remove('hv'),1100)}snd.tag(best);KB.played++}
+/* the galaxy: touch its core and every arm winds inward faster, on a chord that resolves */
+function coreTouch(now){if(scs[cur].dataset.shape!=='vortex'||tIn<2.5||mouse.px<0||now-mouse.mv>300||now-KB.coreT<2200)return;
+  KB.v.set(0,0,0).applyMatrix4(pts.matrixWorld).project(camera);const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight;
+  if(Math.hypot(mouse.px-sx,mouse.py-sy)<48){KB.coreT=now;frame.vb=4;spark(sx,sy);[[53,0],[60,.06],[65,.12],[69,.18],[72,.7],[76,.78],[79,.86]].forEach(([m,w])=>snd.pkAt(m,.26,w))}}
+const KB={v:new THREE.Vector3(),w:new THREE.Vector3(),last:-1,mode:'',played:0,dotT:0,swept:-1,knot:-1,coreT:0};
 function spark(x,y){if(RM)return;const sp=document.createElement('i');sp.style.left=x+'px';sp.style.top=y+'px';$('#sparks').appendChild(sp);setTimeout(()=>sp.remove(),950)}
 function dotTouch(now){if(scs[cur].dataset.shape!=='point'||tIn<2||mouse.px<0||now-mouse.mv>300||now-KB.dotT<700)return;
   KB.v.set(0,0,0).applyMatrix4(pts.matrixWorld).project(camera);const sx=(KB.v.x+1)/2*innerWidth,sy=(1-KB.v.y)/2*innerHeight;
@@ -542,7 +552,7 @@ function frame(now){requestAnimationFrame(frame);const raw=now-last;const dt=Mat
   const t=now/1000,sh=scs[cur].dataset.shape;
   mat.uniforms.uTime.value=t;mouse.push*=.985;mat.uniforms.uPush.value+=((RM?0:Math.min(1,mouse.push*1.6))-mat.uniforms.uPush.value)*.08;if(hole){const u=hole.uniforms;u.uS.value+=((RM?0:Math.min(1,mouse.push*1.6))-u.uS.value)*.12;u.uC.value.set(mouse.x+.5,.5-mouse.y);u.uA.value=innerWidth/innerHeight;u.uT.value=t;}mat.uniforms.uMouse.value.set(mouse.x*2,-mouse.y*2);mat.uniforms.uAspect.value=innerWidth/innerHeight;mat.uniforms.uT.value=Math.min(1,(now-morphT0)/morphDur);
   if(sh==='tunnel'){mat.uniforms.uWarp.value=Math.min(1,mat.uniforms.uWarp.value+dt*.5)}{const near=sh==='tunnel'&&mouse.px>=0&&now-mouse.mv<1500?Math.max(0,1-Math.hypot(mouse.px/innerWidth-.5,(mouse.py/innerHeight-.5)*innerHeight/innerWidth)/.35):0;frame.wb=(frame.wb||0)+(near*1.4-(frame.wb||0))*.05}warpV+=(warpTarget*(1+frame.wb)-warpV)*.04;mat.uniforms.uFlow.value=(mat.uniforms.uFlow.value+dt*warpV)%1000;
-  pts.rotation.y+=dt*(SPIN[sh]||0)*(RM?.2:1);if(sh==='btc')pts.rotation.z=Math.sin(t*.4)*.05;else pts.rotation.z*=.95;
+  frame.vb=(frame.vb||0)*.97;pts.rotation.y+=dt*(SPIN[sh]||0)*(RM?.2:1)*(1+(sh==='vortex'?frame.vb:0));if(sh==='btc')pts.rotation.z=Math.sin(t*.4)*.05;else pts.rotation.z*=.95;
   if(sh==='vortex')pts.rotation.x+=(-1.05-pts.rotation.x)*.03;else pts.rotation.x+=(0-pts.rotation.x)*.03;
   if(sh==='t21'||sh==='cat'||sh==='sato'||sh==='point'||sh==='tunnel'||sh==='btc'||sh==='end'){pts.rotation.y+=(Math.round(pts.rotation.y/TAU)*TAU-pts.rotation.y)*.04}
   mat.uniforms.uChain.value+=((sh==='chain'?1:0)-mat.uniforms.uChain.value)*.05;{if(sh==='vortex'&&tIn>2.2){const a=Math.floor(pts.rotation.y*8/TAU);if(frame.va!=null&&a!==frame.va)snd.arm(a);frame.va=a}else frame.va=null}{const ph=(t*95)%520;if(sh==='chain'&&tIn>1.5&&frame.ph<500&&ph>=500)snd.block();frame.ph=ph}
@@ -563,7 +573,7 @@ function frame(now){requestAnimationFrame(frame);const raw=now-last;const dt=Mat
   if(PK){const on=sh==='globe'&&tIn>1.6?1:0;PK.obj.material.opacity+=(on-PK.obj.material.opacity)*.05;
     if(PK.obj.material.opacity>.01){PK.list.forEach((o,i)=>{o.u+=dt*o.v;if(o.u>1){o.u=0;if(sh==='globe'&&now-(PK.lastPing||0)>1100+((i*37)%5)*120){const ry=pts.rotation.y,zf=-o.B.x*Math.sin(ry)+o.B.z*Math.cos(ry);if(zf>.25){PK.lastPing=now;PK.pn=(PK.pn||0)+[1,2,3,-1,2,-2][i%6];snd.ping(PK.pn)}}}for(let j=0;j<PK.TR;j++){const v=PK.at(o,Math.max(0,o.u-j*.012),PK.tmp),q=(i*PK.TR+j)*3;PK.p[q]=v.x;PK.p[q+1]=v.y;PK.p[q+2]=v.z}});PK.obj.geometry.attributes.position.needsUpdate=true}}
   if(bloom)bloom.strength=1.15+Math.sin(t*.6)*.08+(sh==='tunnel'?(warpV-380)/1400:0);
-  if(composer)composer.render();else renderer.render(scene,camera);chainKeys(now);dotTouch(now);cityTouch(now);hovImage(now);}
+  if(composer)composer.render();else renderer.render(scene,camera);chainKeys(now);dotTouch(now);cityTouch(now);knotTouch(now);coreTouch(now);hovImage(now);}
 
 
 /* ===================== film mode / fullscreen / sound buttons ===================== */
@@ -577,9 +587,9 @@ $('#again').onclick=()=>go(0);$('#bHome').onclick=()=>go(0);
 /* share: the phone's share sheet when there is one, otherwise copy the link */
 $('#share').onclick=async e=>{e.stopPropagation();const url=/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href.split('#')[0],t=$('#toast');const say=m=>{t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
   try{if(navigator.share){await navigator.share({title:'万链归一 · 无限',text:'比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。',url});return}await navigator.clipboard.writeText(url);say('链接已复制')}catch(err){if(err&&err.name==='AbortError')return;say('复制失败，请直接复制地址栏的链接')}};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)&&!e.metaKey&&!e.ctrlKey){go(k==='0'?9:+k-1);return}if(k==='p')setAuto(!auto);else if(k==='f')full();else if(k==='m')$('#bSnd').click()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)&&!e.metaKey&&!e.ctrlKey){go(k==='0'?9:+k-1);return}if(k==='p')setAuto(!auto);else if(k==='f')full();else if(k==='m')$('#bSnd').click();else if(k==='k'&&KB.mode){KB.swept=-1;autoSweep(KB.mode)}});
 
-const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想要钢琴声，先点标题下的“打开钢琴声”。这个 ₿ 像一架竖琴，鼠标横着扫过就能弹。", "2009 年 1 月 3 日。强调“没有名字”：没有公司、没有融资、没有发布会。下面打出来的是创世区块真实的哈希，开头十个 0 是算力的证明。开着声音时，心跳声和光点同步；鼠标碰一下光点，它会跳一下。", "区块里那句话是当天《泰晤士报》的头版标题，上面是报头，下面是日期。鼠标上下扫过报纸，每一行是一个音。比特币的第一行字，就是对旧体系的一次存证。", "让链自己流一会儿。每当光流到最近的区块，会响一声，像新区块被确认。可以用鼠标扫过这串区块，每块是一个琴键，从远到近音越来越高。重点是“从未停下”：十几年，全世界没有一个人能让它停。", "地球上的亮点是节点所在的城市。没有任何一个点是“中心”。鼠标碰一下某个城市，光点会从那里发出去，像一笔交易传遍全网。", "两千一百万，写死在代码里。进度条是按今天日期估算的已挖出数量：剩下不到 5%，要再挖一百多年。稀缺性不靠承诺，靠数学。鼠标扫过这串数字，每一位比前一位低一点，像一次次减半。", "先是金色的 OP_CAT，然后笼子落下。2010 年为了堵漏洞，中本聪一次关掉了十五个指令。底下那行是关掉它的那次代码提交，可以在比特币仓库里查到。笼子的每根栏杆都能弹，是一段偏暗的音阶。", "演示：SATO 和 SHI 拼成 SATOSHI，下面那行就是它的算式。它的全部功能就是这个，十几行代码。SATOSHI 七个字母也能用鼠标弹出一句上行旋律。", "拼接让脚本能读懂交易本身，于是有了契约、保险库、证明验证。下面六个标签点到为止，它们会依次亮起，各配一个音。", "全场的题眼。旋臂转过时会像八音盒一样响。别的链负责速度和花样，比特币负责最后那句“算数”。", "这一幕交给画面。每句话出来时停一拍，最后一句“因为它们，确实会”说完再翻页。鼠标越靠近画面中心，飞得越快。", "收束：比特币不是又一条链，而是所有链围绕的那个中心。外面的两圈轨道，就是围绕它运转的一切。鼠标横扫星球，可以弹出一段上行琶音。", "结尾回到最朴素的一句话。停三秒，说谢谢。下面的“分享”可以直接把链接发给别人。"];let notesOn=false;function showNotes(){const n=$('#notes');n.hidden=!notesOn;if(notesOn)n.innerHTML='<b>备注 '+String(cur+1).padStart(2,'0')+' · 按 N 关闭</b>'+NOTES[cur]}
+const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想要钢琴声，先点标题下的“打开钢琴声”。这个 ₿ 像一架竖琴，鼠标横着扫过就能弹。", "2009 年 1 月 3 日。强调“没有名字”：没有公司、没有融资、没有发布会。下面打出来的是创世区块真实的哈希，开头十个 0 是算力的证明。开着声音时，心跳声和光点同步；鼠标碰一下光点，它会跳一下。", "区块里那句话是当天《泰晤士报》的头版标题，上面是报头，下面是日期。鼠标上下扫过报纸，每一行是一个音。比特币的第一行字，就是对旧体系的一次存证。", "让链自己流一会儿。每当光流到最近的区块，会响一声，像新区块被确认。可以用鼠标扫过这串区块，每块是一个琴键，从远到近音越来越高。重点是“从未停下”：十几年，全世界没有一个人能让它停。", "地球上的亮点是节点所在的城市。没有任何一个点是“中心”。鼠标碰一下某个城市，光点会从那里发出去，像一笔交易传遍全网。", "两千一百万，写死在代码里。进度条是按今天日期估算的已挖出数量：剩下不到 5%，要再挖一百多年。稀缺性不靠承诺，靠数学。鼠标扫过这串数字，每一位比前一位低一点，像一次次减半。", "先是金色的 OP_CAT，然后笼子落下。2010 年为了堵漏洞，中本聪一次关掉了十五个指令。底下那行是关掉它的那次代码提交，可以在比特币仓库里查到。笼子的每根栏杆都能弹，是一段偏暗的音阶。", "演示：SATO 和 SHI 拼成 SATOSHI，下面那行就是它的算式。它的全部功能就是这个，十几行代码。SATOSHI 七个字母也能用鼠标弹出一句上行旋律。", "拼接让脚本能读懂交易本身，于是有了契约、保险库、证明验证。下面六个标签点到为止，它们会依次亮起，各配一个音。上面那个结有六段颜色，正好对应这六种能力，鼠标碰到哪一段，对应的标签就亮。", "全场的题眼。旋臂转过时会像八音盒一样响。鼠标碰一下星系中心，所有旋臂会加速卷向中心。别的链负责速度和花样，比特币负责最后那句“算数”。", "这一幕交给画面。每句话出来时停一拍，最后一句“因为它们，确实会”说完再翻页。鼠标越靠近画面中心，飞得越快。", "收束：比特币不是又一条链，而是所有链围绕的那个中心。外面的两圈轨道，就是围绕它运转的一切。鼠标横扫星球，可以弹出一段上行琶音。", "结尾回到最朴素的一句话。停三秒，说谢谢。下面的“分享”可以直接把链接发给别人。"];let notesOn=false;function showNotes(){const n=$('#notes');n.hidden=!notesOn;if(notesOn)n.innerHTML='<b>备注 '+String(cur+1).padStart(2,'0')+' · 按 N 关闭</b>'+NOTES[cur]}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'){notesOn=!notesOn;showNotes()}});
 /* ===================== input ===================== */
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(NS-1)});
