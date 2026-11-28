@@ -7,6 +7,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chanxinzaiwo.github.io/wanlian-guiyi/">
 <meta property="og:title" content="万链归一 · 无限">
+<link rel="alternate" hreflang="zh-CN" href="https://chanxinzaiwo.github.io/wanlian-guiyi/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://chanxinzaiwo.github.io/wanlian-guiyi/?lang=en">
 <meta property="og:description" content="比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。">
 <meta property="og:image" content="https://chanxinzaiwo.github.io/wanlian-guiyi/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,8 +19,10 @@
 <meta name="twitter:image" content="https://chanxinzaiwo.github.io/wanlian-guiyi/og.jpg">
 <meta name="theme-color" content="#030205">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23030205%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%23F7931A%22 font-family=%22Arial%22 font-weight=%22700%22%3E%E2%82%BF%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="vendor/three-r128-bundle.js" as="script">
 <title>万链归一 · 无限</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" data-f media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* 布局：全屏粒子宇宙 + 极少量巨型文字；每个场景一句话 */
@@ -47,6 +51,8 @@ body.cine .bars{height:7vh}
 #flash.go::after{animation:streak .9s cubic-bezier(.2,.7,.2,1)}
 @keyframes streak{0%{transform:scaleX(.1);opacity:0}15%{opacity:1}100%{transform:scaleX(1.3);opacity:0}}
 #load{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--void);font-family:var(--mono);font-size:12px;letter-spacing:.45em;color:var(--mute);transition:opacity 1.4s}
+#loadBar{position:absolute;left:50%;top:calc(50% + 26px);width:180px;height:1px;margin-left:-90px;background:rgba(246,239,226,.12);overflow:hidden}
+#loadBar::after{content:"";position:absolute;inset:0;background:var(--btc);box-shadow:0 0 8px var(--btc);transform-origin:left;transform:scaleX(var(--p,.04));transition:transform .5s ease}
 #load.done{opacity:0;pointer-events:none}
 #notes{position:fixed;z-index:9;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));max-width:min(560px,80vw);font-size:14px;line-height:1.7;color:var(--paper);background:rgba(6,4,2,.82);border-left:2px solid var(--btc);padding:12px 16px;backdrop-filter:blur(8px)}
 #notes b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.35em;color:var(--btc);margin-bottom:4px;font-weight:400}
@@ -124,6 +130,16 @@ body.cine .bars{height:7vh}
 @keyframes blink{50%{opacity:0}}
 .eq{font-family:var(--mono);font-size:clamp(15px,1.5vw,22px);letter-spacing:.06em;color:var(--mute);margin:0}
 .eq b{color:var(--btc);font-weight:700;text-shadow:0 0 18px rgba(247,147,26,.6)}
+body.en .h{letter-spacing:0;line-height:1.06;font-size:clamp(32px,5.2vw,96px)}
+body.en .h.xl[data-t="s10h"]{font-size:clamp(44px,7vw,128px)!important}
+body.en .h[data-t="s6h"]{font-size:clamp(28px,3.6vw,60px)!important}
+body.en .h[data-t="s11h"]{font-size:clamp(30px,4.4vw,76px)!important}
+body.en .h.xl{letter-spacing:.005em}
+body.en .sc .h.xl[data-t="s1h"]{font-size:clamp(44px,7.4vw,136px)}
+body.en .mont{font-size:clamp(20px,3.1vw,54px);min-width:0;width:min(92vw,24em)}
+body.en .k{letter-spacing:.32em}
+.wd{display:inline-block;white-space:nowrap}
+#bLang{font-family:var(--mono);font-size:11px;letter-spacing:.05em}
 .big-n{font-family:var(--grot);font-weight:700;font-size:clamp(56px,11vw,200px);letter-spacing:-.03em;line-height:1;color:transparent;-webkit-text-stroke:0;font-variant-numeric:tabular-nums}
 
 /* HUD */
@@ -136,7 +152,7 @@ body.cine .bars{height:7vh}
 #hint{white-space:nowrap;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));transition:opacity .8s}
 #playHint{left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));color:var(--mute);letter-spacing:.3em;opacity:0;transition:opacity 1s}
 #playHint.on{opacity:.8}
-@media (max-width:760px){#playHint{bottom:auto;top:calc(48px + env(safe-area-inset-top,0px));letter-spacing:.12em;font-size:10px;white-space:nowrap}}
+@media (max-width:760px){#playHint{bottom:auto;top:calc(48px + env(safe-area-inset-top,0px));letter-spacing:.08em;font-size:10px;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}}
 #hint kbd{font-family:var(--mono);border:1px solid rgba(246,239,226,.25);padding:2px 7px;color:var(--paper);margin:0 4px;letter-spacing:0}
 .nav{position:fixed;z-index:8;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(20px,env(safe-area-inset-right,0px));display:flex;gap:8px}
 .nav button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;color:var(--mute);border:1px solid rgba(246,239,226,.14);font-size:14px;transition:all .2s;background:rgba(0,0,0,.3)}
@@ -166,58 +182,58 @@ body.snd .sndInv{display:none}
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="vig"></div><div class="grain"></div>
 <div class="bars t"></div><div class="bars b"></div>
-<div id="load">正在点亮六万颗光点…</div>
+<div id="load"><span data-t="loader">正在点亮六万颗光点…</span><i id="loadBar"></i></div>
 <div id="notes" hidden></div>
 <div id="aprog"></div>
 <div id="flash"></div>
 <div id="ring"></div><div id="sparks" aria-hidden="true"></div>
 <div class="hud" id="brand"><i></i>OP_CAT LABS</div>
 <div class="hud" id="count"><b>01</b> / 13</div>
-<div class="hud" id="hint"><kbd>→</kbd> 前进 · <kbd>1</kbd>–<kbd>0</kbd> 跳页 · <kbd>P</kbd> 自动放映 · <kbd>M</kbd> 声音 · <kbd>K</kbd> 弹奏 · <kbd>F</kbd> 全屏 · <kbd>N</kbd> 备注</div>
+<div class="hud" id="hint" data-t="hint"><kbd>→</kbd> 前进 · <kbd>1</kbd>–<kbd>0</kbd> 跳页 · <kbd>P</kbd> 自动放映 · <kbd>M</kbd> 声音 · <kbd>K</kbd> 弹奏 · <kbd>F</kbd> 全屏 · <kbd>N</kbd> 备注 · <kbd>L</kbd> English</div>
 <div id="prog"></div><div class="hud" id="playHint" aria-hidden="true"></div>
-<div class="nav"><button id="bSnd" aria-label="声音" title="声音（M）">♪</button><button id="bPlay" aria-label="自动放映" title="自动放映（P）">▶</button><button id="bFull" aria-label="全屏" title="全屏（F）">⛶</button><span class="sep"></span><button id="bHome" aria-label="回到第一页" title="回到第一页（Home）">⏮</button><button id="prev" aria-label="上一幕">←</button><button id="next" aria-label="下一幕">→</button></div>
+<div class="nav"><button id="bLang" aria-label="English" title="English（L）">EN</button><button id="bSnd" aria-label="声音" title="声音（M）">♪</button><button id="bPlay" aria-label="自动放映" title="自动放映（P）">▶</button><button id="bFull" aria-label="全屏" title="全屏（F）">⛶</button><span class="sep"></span><button id="bHome" aria-label="回到第一页" title="回到第一页（Home）">⏮</button><button id="prev" aria-label="上一幕">←</button><button id="next" aria-label="下一幕">→</button></div>
 
 <main id="stage">
   <section class="sc c" data-shape="btc" data-cam="0,-36,208" data-look="0,-36,0">
-    <div class="blk nos" style="margin-top:44vh"><p class="k fd" style="--d:300ms">Bitcoin · 2009 → ∞</p><h1 class="h xl sp">万链归一</h1><p class="m fd" style="--d:1500ms">OP_CAT LABS</p><button class="again fd sndInv" id="sndInv" style="--d:2600ms">♪ 戴上耳机，打开钢琴声</button></div>
+    <div class="blk nos" style="margin-top:44vh"><p class="k fd" style="--d:300ms" data-t="s1k">Bitcoin · 2009 → ∞</p><h1 class="h xl sp" data-t="s1h">万链归一</h1><p class="m fd" style="--d:1500ms">OP_CAT LABS</p><button class="again fd sndInv" id="sndInv" style="--d:2600ms" data-t="snd">♪ 戴上耳机，打开钢琴声</button></div>
   </section>
   <section class="sc bl" data-shape="point" data-cam="0,0,90">
-    <div class="blk"><p class="k fd" style="--d:200ms">2009 · 01 · 03</p><h2 class="h sp">一个没有名字的人，<br>按下了回车。</h2><p class="hash" id="gh" aria-label="创世区块哈希"></p></div>
+    <div class="blk"><p class="k fd" style="--d:200ms">2009 · 01 · 03</p><h2 class="h sp" data-t="s2h">一个没有名字的人，<br>按下了回车。</h2><p class="hash" id="gh" aria-label="创世区块哈希"></p></div>
   </section>
   <section class="sc l" data-shape="block" data-cam="60,30,150" data-look="-55,0,0">
-    <div class="blk"><p class="k fd" style="--d:200ms">区块 #0</p><h2 class="h sp">第一个区块里，<br>写着一句话。</h2><p class="s fd" style="--d:1600ms">“财政大臣准备第二次救助银行。”<br><b>The Times · 2009 年 1 月 3 日</b></p></div>
+    <div class="blk"><p class="k fd" style="--d:200ms" data-t="s3k">区块 #0</p><h2 class="h sp" data-t="s3h">第一个区块里，<br>写着一句话。</h2><p class="s fd" style="--d:1600ms" data-t="s3s">“财政大臣准备第二次救助银行。”<br><b>The Times · 2009 年 1 月 3 日</b></p></div>
   </section>
   <section class="sc bl" data-shape="chain" data-cam="-60,22,96" data-look="-16,-40,-110">
-    <div class="blk"><p class="k fd" style="--d:200ms">每十分钟 · 一个区块</p><h2 class="h sp">此后，<br>一块接一块，<br>从未停下。</h2><p class="s fd" style="--d:1900ms">到今天，已经超过 <b id="bh">90</b> 万个区块。</p></div>
+    <div class="blk"><p class="k fd" style="--d:200ms" data-t="s4k">每十分钟 · 一个区块</p><h2 class="h sp" data-t="s4h">此后，<br>一块接一块，<br>从未停下。</h2><p class="s fd" style="--d:1900ms" data-t="s4s">到今天，已经超过 <b id="bh">90</b> 万个区块。</p></div>
   </section>
   <section class="sc br" data-shape="globe" data-cam="0,20,140" data-look="38,-6,0">
-    <div class="blk"><h2 class="h sp">没有总部。<br>没有 CEO。<br><span class="o">没有关机键。</span></h2><p class="s fd" style="--d:1800ms">成千上万台电脑，在地球每个角落，守着同一本账。</p></div>
+    <div class="blk"><h2 class="h sp" data-t="s5h">没有总部。<br>没有 CEO。<br><span class="o">没有关机键。</span></h2><p class="s fd" style="--d:1800ms" data-t="s5s">成千上万台电脑，在地球每个角落，守着同一本账。</p></div>
   </section>
   <section class="sc c" data-shape="t21" data-cam="0,0,135">
-    <div class="blk" style="margin-top:40vh"><h2 class="h sp" style="font-size:clamp(30px,4vw,64px)">永远不会多一枚。</h2><p class="s fd" style="--d:1700ms">每四年，新币减半。大约到 2140 年，最后一枚被挖出。</p><div class="sup fd" style="--d:2400ms"><i><b id="supB"></b><em style="left:50%"><u>2012</u></em><em style="left:75%"><u>2016</u></em><em style="left:87.5%"><u>2020</u></em><em style="left:93.75%"><u>2024</u></em></i><span id="supT"></span></div></div>
+    <div class="blk" style="margin-top:40vh"><h2 class="h sp" style="font-size:clamp(30px,4vw,64px)" data-t="s6h">永远不会多一枚。</h2><p class="s fd" style="--d:1700ms" data-t="s6s">每四年，新币减半。大约到 2140 年，最后一枚被挖出。</p><div class="sup fd" style="--d:2400ms"><i><b id="supB"></b><em style="left:50%"><u>2012</u></em><em style="left:75%"><u>2016</u></em><em style="left:87.5%"><u>2020</u></em><em style="left:93.75%"><u>2024</u></em></i><span id="supT"></span></div></div>
   </section>
   <section class="sc bl" data-shape="cat" data-cam="0,0,120">
-    <div class="blk"><p class="k fd" style="--d:200ms">2010 · 封印</p><h2 class="h sp">中本聪，<br>关上了一扇门。</h2><p class="s fd" style="--d:1700ms">门后是一个叫 <b>OP_CAT</b> 的指令。它在黑暗里，等了十几年。</p><p class="m fd" style="--d:3000ms">代码提交 4bd188c · 2010.08.25</p></div>
+    <div class="blk"><p class="k fd" style="--d:200ms" data-t="s7k">2010 · 封印</p><h2 class="h sp" data-t="s7h">中本聪，<br>关上了一扇门。</h2><p class="s fd" style="--d:1700ms" data-t="s7s">门后是一个叫 <b>OP_CAT</b> 的指令。它在黑暗里，等了十几年。</p><p class="m fd" style="--d:3000ms" data-t="s7m">代码提交 4bd188c · 2010.08.15</p></div>
   </section>
   <section class="sc tl" data-shape="sato" data-cam="0,0,140">
-    <div class="blk"><p class="k fd" style="--d:200ms">OP_CAT · 0x7e</p><h2 class="h sp">它只做一件事：<br><span class="o">把两段数据拼在一起。</span></h2><p class="eq fd" id="eq" style="--d:1500ms">“SATO” + “SHI”</p></div>
+    <div class="blk"><p class="k fd" style="--d:200ms">OP_CAT · 0x7e</p><h2 class="h sp" data-t="s8h">它只做一件事：<br><span class="o">把两段数据拼在一起。</span></h2><p class="eq fd" id="eq" style="--d:1500ms">“SATO” + “SHI”</p></div>
   </section>
   <section class="sc c" data-shape="knot" data-cam="0,0,175">
-    <div class="blk"><h2 class="h sp">拼接，<br>就能拼出一切。</h2></div>
-      <div class="tags"><span style="--j:0">会记住规则的钱</span><span style="--j:1">被盗也能追回的保险库</span><span style="--j:2">验证任何证明</span><span style="--j:3">抗量子签名</span><span style="--j:4">原生资产</span><span style="--j:5">无需信任的桥</span></div>
+    <div class="blk"><h2 class="h sp" data-t="s9h">拼接，<br>就能拼出一切。</h2></div>
+      <div class="tags"><span style="--j:0" data-t="t0">会记住规则的钱</span><span style="--j:1" data-t="t1">被盗也能追回的保险库</span><span style="--j:2" data-t="t2">验证任何证明</span><span style="--j:3" data-t="t3">抗量子签名</span><span style="--j:4" data-t="t4">原生资产</span><span style="--j:5" data-t="t5">信任最小化的桥</span></div>
   </section>
   <section class="sc bl" data-shape="vortex" data-cam="0,40,200" data-look="-30,10,0">
-    <div class="blk"><h2 class="h xl sp" style="font-size:clamp(56px,10vw,180px)">万链归一</h2><p class="s fd" style="--d:1800ms">当比特币能验证任何证明，<b>每一条链，最终都在比特币上结算。</b></p></div>
+    <div class="blk"><h2 class="h xl sp" style="font-size:clamp(56px,10vw,180px)" data-t="s10h">万链归一</h2><p class="s fd" style="--d:1800ms" data-t="s10s">当比特币能验证任何证明，<b>每一条链，最终都在比特币上结算。</b></p></div>
   </section>
   <section class="sc c" data-shape="tunnel" data-cam="0,0,60" data-look="0,0,-400">
-    <div class="blk"><p class="k fd" style="--d:200ms">接下来</p><h2 class="h sp" style="font-size:clamp(34px,5vw,86px)">事情会变得疯狂。</h2>
-      <div class="mont" id="mont"><p>机器和机器之间，用比特币付钱。</p><p>每一个证明，都由比特币验证。</p><p>每一条链，都向比特币结算。</p><p>全世界的价值，汇入同一条链。</p><p>因为它们，确实会。</p></div></div>
+    <div class="blk"><p class="k fd" style="--d:200ms" data-t="s11k">接下来</p><h2 class="h sp" style="font-size:clamp(34px,5vw,86px)" data-t="s11h">事情会变得疯狂。</h2>
+      <div class="mont" id="mont"><p data-t="m0">机器和机器之间，用比特币付钱。</p><p data-t="m1">每一个证明，都由比特币验证。</p><p data-t="m2">每一条链，都向比特币结算。</p><p data-t="m3">全世界的价值，汇入同一条链。</p><p data-t="m4">因为它们，确实会。</p></div></div>
   </section>
   <section class="sc l" data-shape="star" data-cam="-40,10,190">
-    <div class="blk"><h2 class="h sp">比特币，<br>是新的<span class="o">引力中心</span>。</h2></div>
+    <div class="blk"><h2 class="h sp" data-t="s12h">比特币，<br>是新的<span class="o">引力中心</span>。</h2></div>
   </section>
   <section class="sc c" data-shape="end" data-cam="0,-36,208" data-look="0,-36,0">
-    <div class="blk" style="margin-top:44vh"><p class="k fd" style="--d:300ms">Don’t trust · Verify</p><h2 class="h sp">不要信任，去验证。</h2><p class="m fd" style="--d:2000ms">万链归一 · OP_CAT LABS</p><div class="btns fd" style="--d:3200ms"><button class="again" id="again">再看一遍 ↺</button><button class="again" id="share">分享 ↗</button></div><p class="m" id="toast" aria-live="polite"></p></div>
+    <div class="blk" style="margin-top:44vh"><p class="k fd" style="--d:300ms" data-t="s13k">Don’t trust · Verify</p><h2 class="h sp" data-t="s13h">不要信任，去验证。</h2><p class="m fd" style="--d:2000ms" data-t="s13m">万链归一 · OP_CAT LABS</p><div class="btns fd" style="--d:3200ms"><button class="again" id="again" data-t="again">再看一遍 ↺</button><button class="again" id="share" data-t="share">分享 ↗</button></div><p class="m" id="toast" aria-live="polite"></p></div>
   </section>
 </main>
 
@@ -231,7 +247,19 @@ const MOBILE=Math.min(innerWidth,innerHeight)<700;
 const N=MOBILE?26000:60000;
 
 /* split headline chars for the reveal */
-scs.forEach(sc=>sc.querySelectorAll('.sp').forEach(el=>{let j=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(ch=>{if(ch===' '||ch==='\n'){f.appendChild(document.createTextNode(ch));return}if('，。、：；！？”」'.includes(ch)&&f.lastChild&&f.lastChild.className==='ch'){f.lastChild.textContent+=ch;return}const sp=document.createElement('span');sp.className='ch';sp.style.setProperty('--j',j++);sp.textContent=ch;f.appendChild(sp)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el)}));
+/* language: Chinese or English; chosen by ?lang=, then the viewer's last choice, then the browser */
+const EN={"title": "All Chains Lead to One · Infinite", "s1k": "Bitcoin · 2009 → ∞", "s1h": "All Chains Lead to One", "s1m": "OP_CAT LABS", "snd": "♪ Turn on piano (best with headphones)", "s2k": "2009 · 01 · 03", "s2h": "Someone with no name<br>pressed Enter.", "s3k": "Block #0", "s3h": "Inside the first block,<br>one sentence.", "s3s": "\"Chancellor on brink of second bailout for banks\"<br><b>The Times · 3 January 2009</b>", "s4k": "Every ten minutes · one block", "s4h": "Since then,<br>block after block,<br>it's never stopped.", "s4s": "Today, over <b id=\"bh\">970,000</b> blocks.", "s5h": "No headquarters.<br>No CEO.<br><span class=\"o\">No off switch.</span>", "s5s": "Thousands of computers in every corner of the world, keeping the same ledger.", "s6h": "Never one coin more.", "s6s": "Every four years, new supply halves. Around 2140, the last coin is mined.", "s7k": "2010 · Sealed", "s7h": "Satoshi<br>closed a door.", "s7s": "Behind it: an opcode called <b>OP_CAT</b>. It waited in the dark for over a decade.", "s7m": "Commit 4bd188c · 2010-08-15", "s8k": "OP_CAT · 0x7e", "s8h": "It does one thing:<br><span class=\"o\">joins two pieces of data.</span>", "s9h": "Join two pieces,<br>and you can build anything.", "t0": "Money that enforces its rules", "t1": "Vaults that claw back stolen coins", "t2": "Verify any proof", "t3": "Quantum-resistant signatures", "t4": "Native assets", "t5": "Trust-minimized bridges", "s10h": "All Chains Lead to One", "s10s": "When Bitcoin can verify any proof, <b>every chain ultimately settles on Bitcoin.</b>", "s11k": "Next", "s11h": "Things are about to get wild.", "m0": "Machines paying machines in bitcoin.", "m1": "Every proof, verified by Bitcoin.", "m2": "Every chain, settling on Bitcoin.", "m3": "The world's value, flowing into one chain.", "m4": "Because they will.", "s12h": "Bitcoin is<br>the new <span class=\"o\">center of gravity</span>.", "s13k": "2009 → ∞", "s13h": "Don't trust. Verify.", "s13m": "All Chains Lead to One · OP_CAT LABS", "again": "Watch again ↺", "share": "Share ↗", "hint": "<kbd>→</kbd> next · <kbd>1</kbd>–<kbd>0</kbd> jump · <kbd>P</kbd> autoplay · <kbd>M</kbd> sound · <kbd>K</kbd> piano · <kbd>F</kbd> fullscreen · <kbd>N</kbd> notes · <kbd>L</kbd> 中文", "loader": "Igniting 60,000 points of light…", "hashCap": "Block #0 fingerprint · ten leading zeros", "supT": "~{m}M mined · {p}%", "copied": "Link copied", "copyFail": "Couldn't copy — use the address bar", "shareText": "Bitcoin's past and future, Satoshi's vision, OP_CAT — and all chains leading to one.", "notesHead": "Notes {n} · press N to close", "soundOn": "♪ Sound on, then ", "nav": {"bSnd": "Sound (M)", "bPlay": "Autoplay (P)", "bFull": "Fullscreen (F)", "bHome": "Back to start (Home)", "prev": "Previous", "next": "Next", "bLang": "中文 (L)"}, "hints": {"btc": ["Sweep across the ₿ like harp strings", "Hold and drag across the ₿"], "point": ["Hover over this point of light", "Hold and drag onto the point of light"], "block": ["Sweep up and down the newspaper — one note per line", "Hold and drag up and down the newspaper"], "chain": ["Sweep across the blocks like piano keys", "Hold and drag across the blocks"], "globe": ["Hover over a glowing city", "Hold and drag to a glowing city"], "t21": ["Sweep across the digits, left to right", "Hold and drag across the digits"], "seal": ["Sweep across the cage bars", "Hold and drag across the cage bars"], "satoshi": ["Sweep across the seven letters", "Hold and drag across the letters"], "knot": ["Hover over each color of the knot", "Hold and drag along the knot"], "vortex": ["Hover over the galaxy's core", "Hold and drag onto the galaxy's core"], "tunnel": ["Move toward the center to fly faster", "Slide toward the center to fly faster"], "star": ["Sweep across the planet", "Hold and drag across the planet"]}, "notes": ["Opening. No need to speak yet — let the ₿ glow for a few seconds. For piano, click \"turn on the piano\" under the title. The ₿ is a harp: sweep across it with the mouse.", "3 January 2009. Stress \"no name\": no company, no funding, no launch event. The characters being typed are the real hash of the genesis block; the ten leading zeros are proof of work. With sound on, the heartbeat matches the pulsing dot; touch the dot and it beats.", "That sentence is the front-page headline of The Times that day — masthead above, date below. Sweep up or down the paper: one note per line. Bitcoin's first words were a timestamp on the old system.", "Let the chain flow for a moment. Each time the light reaches the nearest block, a note sounds, like a new block being confirmed. Sweep across the blocks: each is a key, rising from far to near. The point is \"never stopped\": for over a decade, no one has been able to stop it.", "The bright spots are cities where nodes run. None of them is the centre. Hover over a city and light spreads from it, like a transaction propagating across the network.", "Twenty-one million, written into the code. The bar is an estimate of how much is mined as of today: less than 5% remains, and it takes more than a century. Scarcity by maths, not by promise. Sweep across the digits: each one a little lower, like halving after halving.", "First the golden OP_CAT, then the cage comes down. In 2010, to close off risks, Satoshi disabled a batch of opcodes at once (commit 4bd188c, 15 August 2010). The line below is the commit that disabled it — you can find it in the Bitcoin repository. Each bar of the cage can be played: a darker scale.", "Demo: SATO and SHI join into SATOSHI; the line below is the operation. That is everything it does — a dozen lines of code. The seven letters of SATOSHI play a rising phrase.", "Joining lets a script read the transaction itself, which enables covenants, vaults and proof verification. Just name the six tags; they light up one by one, each with a note. The knot has six coloured strands, one for each ability — hover over a strand and its tag lights up.", "The heart of the talk. As the arms turn, they chime like a music box. Hover over the galaxy's core and every arm winds inward. Other chains bring speed and features; Bitcoin is where it finally counts.", "Let the visuals carry this one. Pause on each line, and turn the page only after \"Because they will.\" The closer the mouse to the centre, the faster you fly.", "Closing: Bitcoin is not just another chain, but the centre all chains orbit. The two rings are everything that revolves around it. Sweep across the planet for a rising arpeggio.", "End on the simplest line. Pause three seconds, say thank you. \"Share\" below sends the link to anyone."]};
+
+
+const TX=[...document.querySelectorAll('[data-t]')],ZH={};TX.forEach(e=>ZH[e.dataset.t]=e.innerHTML);
+let LANG=window.__LANG||'zh';const en=()=>LANG==='en';
+/* split a headline into characters for the reveal; latin words stay unbreakable */
+function splitEl(el){let j=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();let wd=null;[...c.textContent].forEach(ch=>{if(ch===' '||ch==='\n'){wd=null;f.appendChild(document.createTextNode(ch));return}if('，。、：；！？”」'.includes(ch)&&f.lastChild&&f.lastChild.className==='ch'){f.lastChild.textContent+=ch;return}const sp=document.createElement('span');sp.className='ch';sp.style.setProperty('--j',j++);sp.textContent=ch;if(/[\x21-\x7e\u2018-\u201d\u2014]/.test(ch)){if(!wd){wd=document.createElement('span');wd.className='wd';f.appendChild(wd)}wd.appendChild(sp)}else{wd=null;f.appendChild(sp)}});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el)}
+function applyLang(){TX.forEach(e=>{const v=(en()?EN:ZH)[e.dataset.t];if(v!=null&&e.innerHTML!==v){e.innerHTML=v;if(e.classList.contains('sp'))splitEl(e)}});
+  document.documentElement.lang=en()?'en':'zh-CN';document.title=en()?EN.title:'万链归一 · 无限';document.body.classList.toggle('en',en());
+  const NV={bSnd:'声音（M）',bPlay:'自动放映（P）',bFull:'全屏（F）',bHome:'回到第一页（Home）',prev:'上一幕',next:'下一幕',bLang:'English（L）'};
+  Object.keys(NV).forEach(id=>{const b=document.getElementById(id);if(b){const t=en()?EN.nav[id]:NV[id];b.title=t;b.setAttribute('aria-label',t.replace(/[（(].*$/,'').trim())}});$('#bLang').textContent=en()?'中':'EN'}
+applyLang();scs.forEach(sc=>sc.querySelectorAll('.sp').forEach(el=>{if(!el.querySelector('.ch'))splitEl(el)}));
 
 /* ===================== shapes ===================== */
 const R=Math.random,TAU=Math.PI*2;
@@ -455,9 +483,9 @@ function go(i){i=Math.max(0,Math.min(NS-1,i));if(i===cur)return;const prev=cur;c
     if(sh==='end')subT=setTimeout(()=>{if(scs[cur]===sc){morphTo('btc',3600,8);setTimeout(()=>{if(scs[cur]!==sc||RM)return;const r=$('#ring');r.style.top='34%';r.classList.remove('go');void r.offsetWidth;r.classList.add('go');snd.final()},2400)}},RM?300:4200);
     if(sh==='point'&&!RM)subT=setTimeout(()=>{const r=$('#ring');r.style.top='';r.classList.remove('go');void r.offsetWidth;r.classList.add('go')},2500);
   }
-  if(sc.querySelector('#bh')){const el=$('#bh'),to=+el.dataset.v||+el.textContent;el.dataset.v=to;const t0=performance.now()+1900;(function roll(n){if(scs[cur]!==sc){el.textContent=to;return}const k=Math.min(1,Math.max(0,(n-t0)/1600)),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(roll)})(t0)}
+  if(sc.querySelector('#bh')){const el=$('#bh'),to=BHV;const t0=performance.now()+1900;(function roll(n){if(scs[cur]!==sc){el.textContent=fmtBh(to);return}const k=Math.min(1,Math.max(0,(n-t0)/1600)),e=1-Math.pow(1-k,3);el.textContent=fmtBh(Math.round(to*e));if(k<1)requestAnimationFrame(roll)})(t0)}
   if(sc.querySelector('#supB')){const b=$('#supB');b.style.transition='none';b.style.width='0';void b.offsetWidth;b.style.transition='';setTimeout(()=>{if(scs[cur]===sc){b.style.width=(SUP/21e6*100).toFixed(1)+'%';setTimeout(()=>{if(scs[cur]===sc)snd.almost()},RM?0:1900)}},RM?0:2600)}
-  if(sc.querySelector('#gh')){const el=$('#gh'),H='000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f';el.innerHTML='<i></i>';let k=0;const t0=setTimeout(function ty(){if(scs[cur]!==sc)return;k+=RM?64:1;el.innerHTML=H.slice(0,k)+'<i></i>';if(k<64)setTimeout(ty,k<10?110:32);else{el.innerHTML=H+'<small>区块 #0 的指纹 · 开头十个 0</small>';snd.hash()}},RM?0:2300)}
+  if(sc.querySelector('#gh')){const el=$('#gh'),H='000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f';el.innerHTML='<i></i>';let k=0;const t0=setTimeout(function ty(){if(scs[cur]!==sc)return;k+=RM?64:1;el.innerHTML=H.slice(0,k)+'<i></i>';if(k<64)setTimeout(ty,k<10?110:32);else{el.innerHTML=H+'<small>'+(en()?EN.hashCap:'区块 #0 的指纹 · 开头十个 0')+'</small>';snd.hash()}},RM?0:2300)}
   if(sc.querySelector('.tags'))for(let j=0;j<6;j++)setTimeout(()=>{if(scs[cur]===sc)snd.tag(j)},RM?0:3400+j*520+420);
   if(sc.querySelector('#mont'))startMont();showNotes();
   tIn=0;}
@@ -516,7 +544,7 @@ const HINTS={btc:['横扫 ₿，像拨一架竖琴','横扫 ₿'],point:['碰一
 function mark(){if(!KB.done[cur]){KB.done[cur]=1;KB.dn++}}
 function hintTick(){const h=$('#playHint'),sh=scs[cur].dataset.shape,key=sh==='cat'?(mood==='seal'?'seal':''):sh==='sato'?(mood==='satoshi'?'satoshi':''):sh==='end'?(mood==='btc'?'btc':''):sh,H=HINTS[key];
   const show=!!H&&cur>0&&tIn>3&&mat.uniforms.uT.value>.98&&!KB.done[cur]&&KB.dn<4;
-  if(show){const tch=matchMedia('(pointer:coarse)').matches,core=tch?(key==='tunnel'?H[1]:'长按后滑动，'+H[1]):(key==='tunnel'?H[0]:'用鼠标'+H[0]),tx=(key==='tunnel'?'↔ ':snd.on?'↔ ':'♪ 打开声音，')+core;if(h.textContent!==tx)h.textContent=tx}h.classList.toggle('on',show)}
+  if(show){const tch=matchMedia('(pointer:coarse)').matches;let core,tx;if(en()){const E=EN.hints[key];core=tch?E[1]:E[0];tx=(key==='tunnel'||snd.on?'↔ ':EN.soundOn)+(key!=='tunnel'&&!snd.on?core.charAt(0).toLowerCase()+core.slice(1):core)}else{core=tch?(key==='tunnel'?H[1]:'长按后滑动，'+H[1]):(key==='tunnel'?H[0]:'用鼠标'+H[0]);tx=(key==='tunnel'?'↔ ':snd.on?'↔ ':'♪ 打开声音，')+core}if(h.textContent!==tx)h.textContent=tx}h.classList.toggle('on',show)}
 function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=0;k<16;k++)G[k]*=.95;
   const sh=scs[cur].dataset.shape,km=sh==='chain'?'chain':KEYS[mood]?mood:'';U.uKS.value+=((km&&mat.uniforms.uT.value>.98?1:0)-U.uKS.value)*.1;
   if(km!==KB.mode){KB.mode=km;KB.last=-1;for(let k=0;k<16;k++)G[k]=0;if(km&&km!=='chain'){const E=KEYS[km].e;for(let k=0;k<17;k++)U.uKE.value[k]=k<E.length?E[k]:1e4;U.uKAx.value=KEYS[km].ax==='y'?2:1}else U.uKAx.value=0}
@@ -584,11 +612,15 @@ document.addEventListener('fullscreenchange',()=>$('#bFull').classList.toggle('a
 $('#again').onclick=()=>go(0);$('#bHome').onclick=()=>go(0);
 /* share: the phone's share sheet when there is one, otherwise copy the link */
 $('#share').onclick=async e=>{e.stopPropagation();const url=/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href.split('#')[0],t=$('#toast');const say=m=>{t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
-  try{if(navigator.share){await navigator.share({title:'万链归一 · 无限',text:'比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。',url});return}await navigator.clipboard.writeText(url);say('链接已复制')}catch(err){if(err&&err.name==='AbortError')return;say('复制失败，请直接复制地址栏的链接')}};
+  try{if(navigator.share){await navigator.share({title:en()?EN.title:'万链归一 · 无限',text:en()?EN.shareText:'比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。',url});return}await navigator.clipboard.writeText(url);say(en()?EN.copied:'链接已复制')}catch(err){if(err&&err.name==='AbortError')return;say(en()?EN.copyFail:'复制失败，请直接复制地址栏的链接')}};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)&&!e.metaKey&&!e.ctrlKey){go(k==='0'?9:+k-1);return}if(k==='p')setAuto(!auto);else if(k==='f')full();else if(k==='m')$('#bSnd').click();else if(k==='k'&&KB.mode){KB.swept=-1;autoSweep(KB.mode)}});
 
-const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想要钢琴声，先点标题下的“打开钢琴声”。这个 ₿ 像一架竖琴，鼠标横着扫过就能弹。", "2009 年 1 月 3 日。强调“没有名字”：没有公司、没有融资、没有发布会。下面打出来的是创世区块真实的哈希，开头十个 0 是算力的证明。开着声音时，心跳声和光点同步；鼠标碰一下光点，它会跳一下。", "区块里那句话是当天《泰晤士报》的头版标题，上面是报头，下面是日期。鼠标上下扫过报纸，每一行是一个音。比特币的第一行字，就是对旧体系的一次存证。", "让链自己流一会儿。每当光流到最近的区块，会响一声，像新区块被确认。可以用鼠标扫过这串区块，每块是一个琴键，从远到近音越来越高。重点是“从未停下”：十几年，全世界没有一个人能让它停。", "地球上的亮点是节点所在的城市。没有任何一个点是“中心”。鼠标碰一下某个城市，光点会从那里发出去，像一笔交易传遍全网。", "两千一百万，写死在代码里。进度条是按今天日期估算的已挖出数量：剩下不到 5%，要再挖一百多年。稀缺性不靠承诺，靠数学。鼠标扫过这串数字，每一位比前一位低一点，像一次次减半。", "先是金色的 OP_CAT，然后笼子落下。2010 年为了堵漏洞，中本聪一次关掉了十五个指令。底下那行是关掉它的那次代码提交，可以在比特币仓库里查到。笼子的每根栏杆都能弹，是一段偏暗的音阶。", "演示：SATO 和 SHI 拼成 SATOSHI，下面那行就是它的算式。它的全部功能就是这个，十几行代码。SATOSHI 七个字母也能用鼠标弹出一句上行旋律。", "拼接让脚本能读懂交易本身，于是有了契约、保险库、证明验证。下面六个标签点到为止，它们会依次亮起，各配一个音。上面那个结有六段颜色，正好对应这六种能力，鼠标碰到哪一段，对应的标签就亮。", "全场的题眼。旋臂转过时会像八音盒一样响。鼠标碰一下星系中心，所有旋臂会加速卷向中心。别的链负责速度和花样，比特币负责最后那句“算数”。", "这一幕交给画面。每句话出来时停一拍，最后一句“因为它们，确实会”说完再翻页。鼠标越靠近画面中心，飞得越快。", "收束：比特币不是又一条链，而是所有链围绕的那个中心。外面的两圈轨道，就是围绕它运转的一切。鼠标横扫星球，可以弹出一段上行琶音。", "结尾回到最朴素的一句话。停三秒，说谢谢。下面的“分享”可以直接把链接发给别人。"];let notesOn=false;function showNotes(){const n=$('#notes');n.hidden=!notesOn;if(notesOn)n.innerHTML='<b>备注 '+String(cur+1).padStart(2,'0')+' · 按 N 关闭</b>'+NOTES[cur]}
+const NOTES=["开场。不用急着说话，让这个 ₿ 自己亮几秒。想要钢琴声，先点标题下的“打开钢琴声”。这个 ₿ 像一架竖琴，鼠标横着扫过就能弹。", "2009 年 1 月 3 日。强调“没有名字”：没有公司、没有融资、没有发布会。下面打出来的是创世区块真实的哈希，开头十个 0 是算力的证明。开着声音时，心跳声和光点同步；鼠标碰一下光点，它会跳一下。", "区块里那句话是当天《泰晤士报》的头版标题，上面是报头，下面是日期。鼠标上下扫过报纸，每一行是一个音。比特币的第一行字，就是对旧体系的一次存证。", "让链自己流一会儿。每当光流到最近的区块，会响一声，像新区块被确认。可以用鼠标扫过这串区块，每块是一个琴键，从远到近音越来越高。重点是“从未停下”：十几年，全世界没有一个人能让它停。", "地球上的亮点是节点所在的城市。没有任何一个点是“中心”。鼠标碰一下某个城市，光点会从那里发出去，像一笔交易传遍全网。", "两千一百万，写死在代码里。进度条是按今天日期估算的已挖出数量：剩下不到 5%，要再挖一百多年。稀缺性不靠承诺，靠数学。鼠标扫过这串数字，每一位比前一位低一点，像一次次减半。", "先是金色的 OP_CAT，然后笼子落下。2010 年为了堵漏洞，中本聪一次关掉了十五个指令。底下那行是关掉它的那次代码提交，可以在比特币仓库里查到。笼子的每根栏杆都能弹，是一段偏暗的音阶。", "演示：SATO 和 SHI 拼成 SATOSHI，下面那行就是它的算式。它的全部功能就是这个，十几行代码。SATOSHI 七个字母也能用鼠标弹出一句上行旋律。", "拼接让脚本能读懂交易本身，于是有了契约、保险库、证明验证。下面六个标签点到为止，它们会依次亮起，各配一个音。上面那个结有六段颜色，正好对应这六种能力，鼠标碰到哪一段，对应的标签就亮。", "全场的题眼。旋臂转过时会像八音盒一样响。鼠标碰一下星系中心，所有旋臂会加速卷向中心。别的链负责速度和花样，比特币负责最后那句“算数”。", "这一幕交给画面。每句话出来时停一拍，最后一句“因为它们，确实会”说完再翻页。鼠标越靠近画面中心，飞得越快。", "收束：比特币不是又一条链，而是所有链围绕的那个中心。外面的两圈轨道，就是围绕它运转的一切。鼠标横扫星球，可以弹出一段上行琶音。", "结尾回到最朴素的一句话。停三秒，说谢谢。下面的“分享”可以直接把链接发给别人。"];let notesOn=false;function showNotes(){const n=$('#notes');n.hidden=!notesOn;if(notesOn)n.innerHTML='<b>'+(en()?EN.notesHead.replace('{n}',String(cur+1).padStart(2,'0')):'备注 '+String(cur+1).padStart(2,'0')+' · 按 N 关闭')+'</b>'+(en()?EN.notes[cur]:NOTES[cur])}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'){notesOn=!notesOn;showNotes()}});
+function setLang(l){LANG=l;try{localStorage.setItem('wl-lang',l)}catch(e){}applyLang();setSup();const b=$('#bh');if(b)b.textContent=fmtBh(BHV);const g=$('#gh small');if(g)g.textContent=en()?EN.hashCap:'区块 #0 的指纹 · 开头十个 0';showNotes();
+  try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',l);history.replaceState(null,'',u)}}catch(e){}}
+$('#bLang').onclick=e=>{e.stopPropagation();setLang(en()?'zh':'en')};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='l'&&!e.metaKey&&!e.ctrlKey)setLang(en()?'zh':'en')});
 /* ===================== input ===================== */
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(NS-1)});
 $('#gl').addEventListener('click',()=>{if(performance.now()-noClick<600)return;go(cur+1)});
@@ -603,17 +635,25 @@ addEventListener('resize',()=>{if(!renderer||!innerWidth||!innerHeight)return;re
 let idleT=null;function wake(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(!document.querySelector('.nav:hover,.nav:focus-within'))document.body.classList.add('idle')},3200)}['pointermove','keydown','touchstart','click'].forEach(e=>addEventListener(e,wake,{passive:true}));wake();
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#s(\d+)$/);if(m)go(+m[1]-1)});
 
-let SUP=0;function start(){try{const h=840000+Math.floor((Date.now()-Date.UTC(2024,3,20,0,9))/600000);$('#bh').textContent=Math.max(90,Math.floor(h/10000));let r=50,left=h;while(left>0&&r>1e-8){const n=Math.min(left,210000);SUP+=n*r;left-=n;r/=2}$('#supT').textContent='已经挖出约 '+(SUP/1e4).toFixed(0)+' 万枚 · '+(SUP/21e6*100).toFixed(1)+'%'}catch(e){}
+let SUP=0,BHV=97;const fmtBh=v=>en()?(v*10000).toLocaleString('en-US'):String(v);
+function setSup(){const t=$('#supT');if(t)t.textContent=en()?EN.supT.replace('{m}',(SUP/1e6).toFixed(2)).replace('{p}',(SUP/21e6*100).toFixed(1)):'已经挖出约 '+(SUP/1e4).toFixed(0)+' 万枚 · '+(SUP/21e6*100).toFixed(1)+'%'}
+function start(){try{const h=840000+Math.floor((Date.now()-Date.UTC(2024,3,20,0,9))/600000);BHV=Math.max(90,Math.floor(h/10000));$('#bh').textContent=fmtBh(BHV);let r=50,left=h;while(left>0&&r>1e-8){const n=Math.min(left,210000);SUP+=n*r;left-=n;r/=2}setSup()}catch(e){}
   if(typeof THREE!=='undefined'&&!THREE.__stub){try{initGL();buildShapes();buildKeys();geo.attributes.aFrom.array.set(SHAPES.point.p);geo.attributes.cFrom.array.set(SHAPES.point.c);geo.attributes.aTo.array.set(SHAPES.point.p);geo.attributes.cTo.array.set(SHAPES.point.c);}catch(e){console.error(e);pts=null}}
-  const m=location.hash.match(/^#s(\d+)$/);go(m?Math.min(NS,+m[1])-1:0);$('#load').classList.add('done');requestAnimationFrame(frame)}
-const css=document.querySelector('link[data-f]'),cssReady=new Promise(r=>{if(!css||css.sheet&&css.media==='all')return r();css.addEventListener('load',r);css.addEventListener('error',r);setTimeout(r,2500)});
-const fonts=document.fonts?cssReady.then(()=>Promise.race([Promise.all(['900 80px "Space Grotesk"','700 80px "Space Grotesk"','700 80px "JetBrains Mono"','900 40px "Noto Serif SC"'].map(f=>document.fonts.load(f,'₿21SATOHI'))),new Promise(r=>setTimeout(r,3000))])):Promise.resolve();
-fonts.catch(()=>{}).then(start);
+  const m=location.hash.match(/^#s(\d+)$/);go(m?Math.min(NS,+m[1])-1:0);$('#load').style.setProperty('--p',1);$('#load').classList.add('done');requestAnimationFrame(frame)}
+const css=document.querySelector('link[data-f]'),cssReady=new Promise(r=>{if(!css||css.sheet&&css.media==='all')return r();css.addEventListener('load',r);css.addEventListener('error',r);setTimeout(r,15000)});
+const FONTS=['900 80px "Space Grotesk"','700 80px "Space Grotesk"','700 80px "JetBrains Mono"','900 40px "Noto Serif SC"'];
+const fontsFull=document.fonts?cssReady.then(()=>Promise.all(FONTS.map(f=>document.fonts.load(f,'₿21SATOHI')))):Promise.resolve();
+const ok=()=>document.fonts&&document.fonts.check('700 80px "Space Grotesk"');
+Promise.race([fontsFull,new Promise(r=>setTimeout(r,1200))]).catch(()=>{}).then(()=>{const had=ok();start();
+  /* the particle words were drawn with a fallback face: redraw them once the real one is here */
+  if(!had)fontsFull.then(()=>{if(ok()&&pts){try{buildShapes();buildKeys();if(SHAPES[mood])morphTo(mood,1100,4)}catch(e){}}}).catch(()=>{})});
 };
 /* load the 3D engine in parallel (in order), never wait forever: after 9 s the film starts without particles */
+(function(){let L='zh';try{const q=new URLSearchParams(location.search).get('lang');const st=localStorage.getItem('wl-lang');L=q?(q==='en'?'en':'zh'):st?st:(/^zh/i.test(navigator.language||'zh')?'zh':'en')}catch(e){}window.__LANG=L;
+  if(L==='en'){const l=document.querySelector('#load span');if(l)l.textContent='Lighting sixty thousand points of light…'}})();
 (function(){const LIBS=['vendor/three-r128-bundle.js'];let left=LIBS.length,ran=false;
   const run=()=>{if(ran)return;ran=true;if(typeof THREE==='undefined'){window.THREE={__stub:true,Vector3:class{constructor(x,y,z){this.x=x||0;this.y=y||0;this.z=z||0}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}},Vector2:class{constructor(x,y){this.x=x||0;this.y=y||0}set(x,y){this.x=x;this.y=y;return this}}}}window.__main()};
-  LIBS.forEach(u=>{const sc=document.createElement('script');sc.src=u;sc.async=false;sc.onload=sc.onerror=()=>{if(--left<=0)run()};document.head.appendChild(sc)});
+  LIBS.forEach(u=>{const sc=document.createElement('script');sc.src=u;sc.async=false;sc.onload=sc.onerror=()=>{const lb=document.getElementById('load');if(lb)lb.style.setProperty('--p',(.1+.75*(1-(left-1)/LIBS.length)).toFixed(2));if(--left<=0)run()};document.head.appendChild(sc)});
   setTimeout(run,9000)})();
 </script>
 
