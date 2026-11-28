@@ -7,8 +7,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chanxinzaiwo.github.io/wanlian-guiyi/">
 <meta property="og:title" content="万链归一 · 无限">
-<link rel="alternate" hreflang="zh-CN" href="https://chanxinzaiwo.github.io/wanlian-guiyi/?lang=zh">
-<link rel="alternate" hreflang="en" href="https://chanxinzaiwo.github.io/wanlian-guiyi/?lang=en">
+<link rel="alternate" hreflang="zh-CN" href="https://chanxinzaiwo.github.io/wanlian-guiyi/">
+<link rel="alternate" hreflang="en" href="https://chanxinzaiwo.github.io/wanlian-guiyi/en/">
 <meta property="og:description" content="比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。">
 <meta property="og:image" content="https://chanxinzaiwo.github.io/wanlian-guiyi/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -224,6 +224,7 @@ body.idle{cursor:none}body.idle .nav{opacity:0}body.idle #brand,body.idle #count
 .again{all:unset;cursor:pointer;pointer-events:auto;font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--btc);border:1px solid rgba(247,147,26,.5);padding:.8em 1.4em;margin-top:2vh;transition:all .2s}
 .sndInv{font-family:var(--sans);letter-spacing:.2em;font-size:12px;color:var(--mute);border-color:rgba(246,239,226,.2)}
 body.snd .sndInv{display:none}
+.sndInv{white-space:nowrap;max-width:calc(100vw - 32px)}body.en .sndInv{letter-spacing:.08em}
 .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:2vh}.btns .again{margin-top:0}
 #toast{min-height:1.2em;color:var(--btc);opacity:0;transition:opacity .6s}#toast.on{opacity:1}
 .again:hover{background:var(--btc);color:var(--ink)}
@@ -557,7 +558,7 @@ function go(i){i=Math.max(0,Math.min(NS-1,i));if(i===cur)return;const prev=cur;c
   if(sc.querySelector('#mont'))startMont();showNotes();
   tIn=0;}
 function setCam(sc){const cp=(sc.dataset.cam||'0,0,150').split(',').map(Number),lk=(sc.dataset.look||'0,0,0').split(',').map(Number);
-  const ar=innerWidth/innerHeight;if(ar<1){const zo=Math.min(3.2,1.25/ar);cp[0]=0;cp[1]*=zo*.6;cp[2]=Math.abs(cp[2])*zo*(['t21','sato'].includes(sc.dataset.shape)?1.25:1);lk[0]=0;lk[1]=sc.classList.contains('c')?0:-cp[2]*.16;mat.uniforms.uSize.value=1.7*zo*.75}else mat.uniforms.uSize.value=1.7;tgtPos.set(...cp);tgtLook.set(...lk);camK=.018}
+  const ar=innerWidth/innerHeight;if(ar<1){const zo=Math.min(3.2,1.25/ar);cp[0]=0;cp[1]*=zo*.6;cp[2]=Math.abs(cp[2])*zo*({t21:1.25,sato:1.25,block:ar<.6?.55:1}[sc.dataset.shape]||1);lk[0]=0;lk[1]=sc.classList.contains('c')?0:-cp[2]*.16;mat.uniforms.uSize.value=1.7*zo*.75}else mat.uniforms.uSize.value=1.7;tgtPos.set(...cp);tgtLook.set(...lk);camK=.018}
 let MONT={done:true,last:0,next:null};
 function fwd(){const sc=scs[cur];if(sc&&sc.dataset.shape==='tunnel'&&MONT.next){const since=performance.now()-MONT.last;if(!MONT.done){if(since<650)return;frame.burst=1.6;MONT.next();return}if(since<1400)return}go(cur+1)}
 function startMont(){const ps=[...document.querySelectorAll('#mont p')];let k=-1;ps.forEach(p=>p.className='');MONT={done:false,last:0,started:false,next:null};let st=null;
@@ -686,7 +687,7 @@ function full(){const d=document.documentElement;try{if(document.fullscreenEleme
 document.addEventListener('fullscreenchange',()=>{$('#bFull').classList.toggle('act',!!document.fullscreenElement);keepAwake()});$('#bPlay').onclick=()=>setAuto(!auto);$('#bFull').onclick=full;$('#bSnd').onclick=()=>{const v=snd.toggle();$('#bSnd').classList.toggle('act',v);document.body.classList.toggle('snd',v)};$('#sndInv').onclick=e=>{e.stopPropagation();if(!snd.on)$('#bSnd').click()};
 $('#again').onclick=()=>go(0);$('#bHome').onclick=()=>go(0);
 /* share: the phone's share sheet when there is one, otherwise copy the link */
-$('#share').onclick=async e=>{e.stopPropagation();const url=/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href.split('#')[0],t=$('#toast');const say=m=>{t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
+$('#share').onclick=async e=>{e.stopPropagation();const url='https://chanxinzaiwo.github.io/wanlian-guiyi/'+(en()?'en/':''),t=$('#toast');const say=m=>{t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
   try{if(navigator.share){await navigator.share({title:en()?EN.title:'万链归一 · 无限',text:en()?EN.shareText:'比特币的过去与未来、中本聪的愿景、OP_CAT 与万链归一。',url});return}await navigator.clipboard.writeText(url);say(en()?EN.copied:'链接已复制')}catch(err){if(err&&err.name==='AbortError')return;say(en()?EN.copyFail:'复制失败，请直接复制地址栏的链接')}};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^[0-9]$/.test(k)&&!e.metaKey&&!e.ctrlKey){go(k==='0'?9:+k-1);return}if(k==='p')setAuto(!auto);else if(k==='f')full();else if(k==='m')$('#bSnd').click();else if(k==='k'&&KB.mode){KB.swept=-1;autoSweep(KB.mode)}});
 
@@ -730,7 +731,7 @@ Promise.race([fontsFull,new Promise(r=>setTimeout(r,1200))]).catch(()=>{}).then(
   if(!had)fontsFull.then(()=>{if(ok()&&pts){try{buildShapes();buildKeys();if(SHAPES[mood])morphTo(mood,1100,4)}catch(e){}}}).catch(()=>{})});
 };
 /* load the 3D engine in parallel (in order), never wait forever: after 9 s the film starts without particles */
-(function(){let L='zh';try{const q=new URLSearchParams(location.search).get('lang');const st=localStorage.getItem('wl-lang');L=q?(q==='en'?'en':'zh'):st?st:(/^zh/i.test(navigator.language||'zh')?'zh':'en')}catch(e){}window.__LANG=L;
+(function(){let L='zh';try{const q=new URLSearchParams(location.search).get('lang');const st=localStorage.getItem('wl-lang');L=q?(q==='en'?'en':'zh'):/\/en\/(index\.html)?$/.test(location.pathname)?'en':st?st:(/^zh/i.test(navigator.language||'zh')?'zh':'en')}catch(e){}window.__LANG=L;
   if(L==='en'){const l=document.querySelector('#load span');if(l)l.textContent='Lighting sixty thousand points of light…'}})();
 (function(){const LIBS=['vendor/three-r128-bundle.js'];let left=LIBS.length,ran=false;
   const run=()=>{if(ran)return;ran=true;if(typeof THREE==='undefined'){window.THREE={__stub:true,Vector3:class{constructor(x,y,z){this.x=x||0;this.y=y||0;this.z=z||0}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}},Vector2:class{constructor(x,y){this.x=x||0;this.y=y||0}set(x,y){this.x=x;this.y=y;return this}}}}window.__main()};
