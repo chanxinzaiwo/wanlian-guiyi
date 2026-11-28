@@ -45,6 +45,7 @@ html,body{height:100%;margin:0;background:radial-gradient(ellipse at 50% 55%,#1a
 .bars{position:fixed;left:0;right:0;height:0;background:#000;z-index:4;transition:height 1.2s cubic-bezier(.7,0,.2,1);pointer-events:none}
 .bars.t{top:0}.bars.b{bottom:0}
 body.cine .bars{height:7vh}
+@media (max-aspect-ratio:1/1){.bars.t{background:linear-gradient(#000,rgba(0,0,0,0))}.bars.b{background:linear-gradient(rgba(0,0,0,0),#000)}body.cine .bars{height:9vh}}
 #flash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,214,150,.55),rgba(247,147,26,.18) 35%,transparent 70%);mix-blend-mode:screen}
 #flash.go{animation:flash .9s ease-out}
 #flash::after{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(143,216,232,.0) 10%,rgba(255,214,150,.9) 50%,rgba(143,216,232,.0) 90%,transparent);box-shadow:0 0 18px 4px rgba(247,147,26,.45);transform:scaleX(.2)}
@@ -204,6 +205,9 @@ body.nogl .warpRing{display:none}
 #hint{white-space:nowrap;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));transition:opacity .8s}
 #playHint{left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));color:var(--mute);letter-spacing:.3em;opacity:0;transition:opacity 1s}
 #playHint.on{opacity:.8}
+#playHint{width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media (min-width:761px) and (max-width:960px){body.en .tags.pw span{white-space:normal}body.en .tags.pw em{max-width:7.5em;line-height:1.25;text-align:left}body.en .tags.pw span:nth-child(-n+3) em{text-align:right}}
+#playHint.up{bottom:auto;top:calc(48px + env(safe-area-inset-top,0px))}#playHint.no{display:none}
 @media (max-width:760px){#playHint{bottom:auto;top:calc(48px + env(safe-area-inset-top,0px));letter-spacing:.08em;font-size:10px;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}}
 #hint kbd{font-family:var(--mono);border:1px solid rgba(246,239,226,.25);padding:2px 7px;color:var(--paper);margin:0 4px;letter-spacing:0}
 .nav{position:fixed;z-index:8;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(20px,env(safe-area-inset-right,0px));display:flex;gap:8px}
@@ -610,7 +614,9 @@ const HINTS={btc:['横扫 ₿，像拨一架竖琴','横扫 ₿'],point:['碰一
 function mark(){if(!KB.done[cur]){KB.done[cur]=1;KB.dn++}}
 function hintTick(){const h=$('#playHint'),sh=scs[cur].dataset.shape,key=sh==='cat'?(mood==='seal'?'seal':''):sh==='sato'?(mood==='satoshi'?'satoshi':''):sh==='end'?(mood==='btc'?'btc':''):sh,H=HINTS[key];
   const show=!!H&&cur>0&&tIn>3&&mat.uniforms.uT.value>.98&&!KB.done[cur]&&KB.dn<4;
-  if(show){const tch=matchMedia('(pointer:coarse)').matches;let core,tx;if(en()){const E=EN.hints[key];core=tch?E[1]:E[0];tx=(key==='tunnel'||snd.on?'↔ ':EN.soundOn)+(key!=='tunnel'&&!snd.on?core.charAt(0).toLowerCase()+core.slice(1):core)}else{core=tch?(key==='tunnel'?H[1]:'长按后滑动，'+H[1]):(key==='tunnel'?H[0]:'用鼠标'+H[0]);tx=(key==='tunnel'?'↔ ':snd.on?'↔ ':'♪ 打开声音，')+core}if(h.textContent!==tx)h.textContent=tx}h.classList.toggle('on',show)}
+  if(show){const tch=matchMedia('(pointer:coarse)').matches;let core,tx;if(en()){const E=EN.hints[key];core=tch?E[1]:E[0];tx=(key==='tunnel'||snd.on?'↔ ':EN.soundOn)+(key!=='tunnel'&&!snd.on?core.charAt(0).toLowerCase()+core.slice(1):core)}else{core=tch?(key==='tunnel'?H[1]:'长按后滑动，'+H[1]):(key==='tunnel'?H[0]:'用鼠标'+H[0]);tx=(key==='tunnel'?'↔ ':snd.on?'↔ ':'♪ 打开声音，')+core}const k=tx+cur+'|'+innerWidth+'x'+innerHeight;if(h._k!==k){h.textContent=tx;h._k=k;fitPlay(h)}}h.classList.toggle('on',show)}
+/* the playing hint never sits on top of words or buttons: try its usual place, then the top on tall screens, else stay quiet */
+function fitPlay(h){h.classList.remove('up','no');const hit=()=>{const r=h.getBoundingClientRect();return[...scs[cur].querySelectorAll('*')].some(e=>{const q=e.getBoundingClientRect();if(!q.width||!q.height)return false;if(e.children.length&&!e.closest('.btns,.qr')&&![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return false;const st=getComputedStyle(e);if(st.visibility==='hidden'||+st.opacity===0)return false;return q.left<r.right&&q.right>r.left&&q.top<r.bottom+10&&q.bottom>r.top-10})};if(!hit())return;if(innerWidth>760&&innerHeight>=560){h.classList.add('up');if(!hit())return;h.classList.remove('up')}h.classList.add('no')}
 function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=0;k<16;k++)G[k]*=.95;
   const sh=scs[cur].dataset.shape,km=sh==='chain'?'chain':KEYS[mood]?mood:'';U.uKS.value+=((km&&mat.uniforms.uT.value>.98?1:0)-U.uKS.value)*.1;
   if(km!==KB.mode){KB.mode=km;KB.last=-1;for(let k=0;k<16;k++)G[k]=0;if(km&&km!=='chain'){const E=KEYS[km].e;for(let k=0;k<17;k++)U.uKE.value[k]=k<E.length?E[k]:1e4;U.uKAx.value=KEYS[km].ax==='y'?2:1}else U.uKAx.value=0}
@@ -672,10 +678,12 @@ function frame(now){requestAnimationFrame(frame);const raw=now-last;const dt=Mat
 /* ===================== film mode / fullscreen / sound buttons ===================== */
 let auto=false,autoT=null;const DUR={cat:9500,btc:6500,point:7500,block:8500,chain:8000,globe:8500,t21:9000,seal:8500,sato:10000,knot:9500,vortex:10000,tunnel:17000,star:8000,end:0};
 function autoArm(){clearTimeout(autoT);const ap=$('#aprog');ap.style.transition='none';ap.style.width='0';if(!auto)return;const d=DUR[scs[cur].dataset.shape];if(!d||cur>=NS-1){setAuto(false);return}void ap.offsetWidth;ap.style.transition='width '+d+'ms linear';ap.style.width='100%';autoT=setTimeout(()=>go(cur+1),d)}
-function setAuto(v){auto=v;$('#bPlay').classList.toggle('act',v);$('#bPlay').textContent=v?'❚❚':'▶';if(v&&cur>=NS-1)go(0);autoArm()}
-document.addEventListener('visibilitychange',()=>{snd.hide(document.hidden);if(!auto)return;if(document.hidden)clearTimeout(autoT);else autoArm()});
+function setAuto(v){auto=v;$('#bPlay').classList.toggle('act',v);$('#bPlay').textContent=v?'❚❚':'▶';if(v&&cur>=NS-1)go(0);autoArm();keepAwake()}
+/* keep the screen on while the film plays itself or fills the screen: phones lock after ~30 s without a touch */
+let wl=null,wlP=false;function keepAwake(){const want=(auto||!!document.fullscreenElement)&&!document.hidden;if(want&&!wl&&!wlP&&navigator.wakeLock){wlP=true;navigator.wakeLock.request('screen').then(w=>{wlP=false;wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null});if(!((auto||document.fullscreenElement)&&!document.hidden))keepAwake()}).catch(()=>{wlP=false})}else if(!want&&wl){const w=wl;wl=null;w.release().catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{snd.hide(document.hidden);keepAwake();if(!auto)return;if(document.hidden)clearTimeout(autoT);else autoArm()});
 function full(){const d=document.documentElement;try{if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}}
-document.addEventListener('fullscreenchange',()=>$('#bFull').classList.toggle('act',!!document.fullscreenElement));$('#bPlay').onclick=()=>setAuto(!auto);$('#bFull').onclick=full;$('#bSnd').onclick=()=>{const v=snd.toggle();$('#bSnd').classList.toggle('act',v);document.body.classList.toggle('snd',v)};$('#sndInv').onclick=e=>{e.stopPropagation();if(!snd.on)$('#bSnd').click()};
+document.addEventListener('fullscreenchange',()=>{$('#bFull').classList.toggle('act',!!document.fullscreenElement);keepAwake()});$('#bPlay').onclick=()=>setAuto(!auto);$('#bFull').onclick=full;$('#bSnd').onclick=()=>{const v=snd.toggle();$('#bSnd').classList.toggle('act',v);document.body.classList.toggle('snd',v)};$('#sndInv').onclick=e=>{e.stopPropagation();if(!snd.on)$('#bSnd').click()};
 $('#again').onclick=()=>go(0);$('#bHome').onclick=()=>go(0);
 /* share: the phone's share sheet when there is one, otherwise copy the link */
 $('#share').onclick=async e=>{e.stopPropagation();const url=/^https?:/.test(location.protocol)?location.origin+location.pathname:location.href.split('#')[0],t=$('#toast');const say=m=>{t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
