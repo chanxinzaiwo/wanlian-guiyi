@@ -637,8 +637,8 @@ function dotTouch(now){if(scs[cur].dataset.shape!=='point'||tIn<2||mouse.px<0||n
   if(Math.hypot(mouse.px-sx,mouse.py-sy)<46){KB.dotT=now;mark();pts.scale.setScalar(1.7);snd.pk(57,.34);snd.pk(64,.2);spark(sx,sy)}}
 /* in auto-play the film plays its own keyboards once, so an audience sees what they can do */
 function autoSweep(km){if(KB.swept===cur)return;KB.swept=cur;const sc=scs[cur],G=mat.uniforms.uGl.value;
-  if(km==='chain'){for(let j=0;j<12;j++)setTimeout(()=>{if(scs[cur]!==sc)return;const t=performance.now()/1000;const ks=[...Array(16).keys()].map(k=>[k,((40-30*k+t*14+440)%480+480)%480-440]).filter(a=>a[1]>-380).sort((a,b)=>a[1]-b[1]);const it=ks[Math.min(j,ks.length-1)];G[it[0]]=1;snd.key(j,ks.length)},j*150);return}
-  const K=KEYS[km],n=K.e.length-1;for(let k=0;k<n;k++)setTimeout(()=>{if(scs[cur]!==sc)return;G[k]=1;if(K.notes[k])snd.pk(K.notes[k],K.vel)},k*(n>8?140:190))}
+  if(km==='chain'){for(let j=0;j<12;j++)setTimeout(()=>{if(scs[cur]!==sc)return;const t=performance.now()/1000;const ks=[...Array(16).keys()].map(k=>[k,((40-30*k+t*14+440)%480+480)%480-440]).filter(a=>a[1]>-380).sort((a,b)=>a[1]-b[1]);const it=ks[Math.min(j,ks.length-1)];G[it[0]]=1;snd.key(j,ks.length)},j*90);return}
+  const K=KEYS[km],n=K.e.length-1;for(let k=0;k<n;k++)setTimeout(()=>{if(scs[cur]!==sc)return;G[k]=1;if(K.notes[k])snd.pk(K.notes[k],K.vel)},k*(n>8?80:110))}
 const HINTS={btc:['横扫 ₿，像拨一架竖琴','横扫 ₿'],point:['碰一下这个光点','碰这个光点'],block:['上下扫过报纸，每行一个音','上下扫过报纸'],chain:['扫过区块，像扫过琴键','扫过这串区块'],
   globe:['碰一下发光的城市','碰发光的城市'],t21:['从左往右扫过这串数字','扫过这串数字'],seal:['扫过笼子的栏杆','扫过栏杆'],satoshi:['扫过这七个字母','扫过七个字母'],
   knot:['碰一下结的不同颜色','碰结的不同颜色'],vortex:['碰一下星系中心','碰星系中心'],star:['横扫这颗星球','横扫星球']};
@@ -652,7 +652,7 @@ function chainKeys(now){const G=mat.uniforms.uGl.value,U=mat.uniforms;for(let k=
   const sh=scs[cur].dataset.shape,km=sh==='chain'?'chain':KEYS[mood]?mood:'';U.uKS.value+=((km&&mat.uniforms.uT.value>.98?1:0)-U.uKS.value)*.1;
   if(km!==KB.mode){KB.mode=km;KB.last=-1;for(let k=0;k<16;k++)G[k]=0;if(km&&km!=='chain'){const E=KEYS[km].e;for(let k=0;k<17;k++)U.uKE.value[k]=k<E.length?E[k]:1e4;U.uKAx.value=KEYS[km].ax==='y'?2:1}else U.uKAx.value=0}
   hintTick();
-  if(km&&auto&&tIn>6.4&&U.uT.value>.98)autoSweep(km);
+  if(km&&auto&&tIn>4.2&&U.uT.value>.98)autoSweep(km);
   if(!km||tIn<1.5||U.uT.value<.98||mouse.px<0||now-mouse.mv>4000){KB.last=-1;return}
   pts.updateMatrixWorld();let best=-1,bd=1e9;
   if(km==='chain'){const t=now/1000,xs=[];let bx=0;
