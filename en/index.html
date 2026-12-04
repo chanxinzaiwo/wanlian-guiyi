@@ -97,6 +97,7 @@ body.cine .bars{height:7vh}
 .s{text-wrap:pretty;font-size:clamp(16px,1.6vw,25px);line-height:1.6;color:var(--mute);margin:0;max-width:34em;font-weight:300}
 .s b{color:var(--paper);font-weight:500}
 .m{font-family:var(--mono);font-size:clamp(11px,.85vw,13px);letter-spacing:.3em;color:var(--dim);margin:0}
+@media (min-width:1100px){.s{font-size:clamp(17px,1.8vw,31px);color:#cfc5b2}.m{font-size:clamp(12px,1.05vw,17px);color:var(--mute)}.k{font-size:clamp(12px,1.1vw,17px)}}
 .ch{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(14px)}
 .sc.on .ch{animation:chIn 1.1s cubic-bezier(.16,.8,.2,1) forwards;animation-delay:calc(var(--j) * 38ms + var(--d,0ms))}
 .sc.on .h.xl .ch{animation:chIn 1.1s cubic-bezier(.16,.8,.2,1) forwards,glint 6.5s ease-in-out infinite;animation-delay:calc(var(--j) * 38ms + var(--d,0ms)),calc(var(--j) * 90ms + 1.8s)}
@@ -140,7 +141,7 @@ body.cine .bars{height:7vh}
 body.en .h{letter-spacing:0;line-height:1.06;font-size:clamp(32px,5.2vw,96px)}
 body.en .h.xl[data-t="s10h"]{font-size:clamp(44px,7vw,128px)!important}
 body.en .h[data-t="s6h"]{font-size:clamp(28px,3.6vw,60px)!important}
-body.en .h[data-t="s11h"]{font-size:clamp(30px,4.4vw,76px)!important}
+body.en .h[data-t="s11h"]{font-size:clamp(22px,2.8vw,48px)!important}
 body.en .h.xl{letter-spacing:.005em}
 body.en .sc .h.xl[data-t="s1h"]{font-size:clamp(40px,6vw,120px)}
 @media (min-width:761px){body.en .sc .h.xl[data-t="s1h"]{white-space:nowrap}body.en .sc:first-child .blk{max-width:96vw}}
@@ -153,6 +154,7 @@ body.en #hint{letter-spacing:.14em}
 
 
 body.en .h[data-t="s9h"]{font-size:clamp(28px,3.6vw,64px)!important}
+body.en .h[data-t="s3h"]{font-size:clamp(24px,3.8vw,76px)!important}
 body.en .tags.pw span:nth-child(2),body.en .tags.pw span:nth-child(5){margin:0}
 body.en .tags.pw span:nth-child(-n+3){right:calc(50% + min(27vw,380px))}body.en .tags.pw span:nth-child(n+4){left:calc(50% + min(27vw,380px))}
 /* the six abilities: an icon in its strand's colour and a few words, flanking the knot */
@@ -167,6 +169,8 @@ body.en .tags.pw span:nth-child(-n+3){right:calc(50% + min(27vw,380px))}body.en 
 .tags.pw em{font-style:normal}
 .sc.on .tags.pw span{animation:pwIn .9s cubic-bezier(.2,.8,.2,1) forwards,pwHi 1.6s ease;animation-delay:calc(1.4s + var(--j) * 160ms),calc(3.4s + var(--j) * 520ms)}
 @keyframes pwIn{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+@media (min-width:1100px){.tags.pw span{font-size:clamp(16px,1.45vw,26px)}.tags.pw i{width:clamp(44px,3.9vw,66px);height:clamp(44px,3.9vw,66px)}.sc.on .tags.pw span{animation-delay:calc(.8s + var(--j) * 110ms),calc(3s + var(--j) * 450ms)}}
+.sc[data-shape=knot] .h{text-shadow:0 0 38px rgba(0,0,0,.9),0 0 90px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.8)}
 @keyframes pwHi{30%{filter:brightness(1.6) drop-shadow(0 0 14px var(--c))}}
 .tags.pw span.hv{filter:brightness(1.6) drop-shadow(0 0 14px var(--c));transition:filter .2s}
 .tags.pw span.hv i{transform:scale(1.12);transition:transform .2s}
@@ -309,7 +313,7 @@ body.snd .sndInv{display:none}
   </section>
   <section class="sc c" data-shape="tunnel" data-fb="»" data-cam="0,0,60" data-look="0,0,-400">
     <div class="warpRing" aria-hidden="true"><b id="wrSpd">×1.0</b><span class="wrD" data-t="wr">把鼠标移进圆环中心，越近越快</span><span class="wrT" data-t="wrM">手指按住圆环中心，越近越快</span></div>
-    <div class="blk"><p class="k fd" style="--d:200ms" data-t="s11k">接下来</p><h2 class="h sp" style="font-size:clamp(34px,5vw,86px)" data-t="s11h">事情会变得疯狂。</h2>
+    <div class="blk"><p class="k fd" style="--d:200ms" data-t="s11k">接下来</p><h2 class="h sp" style="font-size:clamp(24px,3.1vw,54px);color:#f3cf8e;margin-bottom:.5em" data-t="s11h">事情会变得疯狂。</h2>
       <div class="mont" id="mont"><p data-t="m0">机器和机器之间，用比特币付钱。</p><p data-t="m1">每一个证明，都由比特币验证。</p><p data-t="m2">每一条链，都向比特币结算。</p><p data-t="m3">全世界的价值，汇入同一条链。</p><p data-t="m4">因为它们，确实会。</p></div></div>
   </section>
   <section class="sc l" data-shape="star" data-fb="●" data-cam="-40,10,190">
